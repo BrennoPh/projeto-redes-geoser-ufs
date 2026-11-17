@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoServer GEOSER / UFS - Visualizador de Camadas Espaciais (WebGIS)</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
+        body { display: flex; height: 100vh; overflow: hidden; background: #0f172a; color: #e2e8f0; }
+        #sidebar { width: 380px; background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.5); }
+        .header { padding: 18px 20px; background: #0f172a; border-bottom: 1px solid #334155; }
+        .header h1 { font-size: 1.15rem; color: #38bdf8; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+        .header p { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; background: #064e3b; color: #34d399; padding: 3px 8px; border-radius: 9999px; margin-top: 8px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        .content { flex: 1; overflow-y: auto; padding: 16px 20px; }
+        .section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; margin-bottom: 8px; margin-top: 14px; }
+        .info-card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 0.85rem; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .info-row:last-child { margin-bottom: 0; }
+        .info-label { color: #94a3b8; }
+        .info-value { color: #f1f5f9; font-weight: 600; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; background: #0284c7; color: white; border: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 8px; text-decoration: none; }
+        .btn:hover { background: #0369a1; }
+        .btn-secondary { background: #334155; color: #cbd5e1; }
+        .btn-secondary:hover { background: #475569; }
+        #map { flex: 1; height: 100%; background: #020617; }
+        .leaflet-popup-content-wrapper { background: #1e293b; color: #f1f5f9; border: 1px solid #475569; border-radius: 8px; }
+        .leaflet-popup-tip { background: #1e293b; }
+        .popup-title { font-size: 0.95rem; font-weight: 700; color: #38bdf8; margin-bottom: 6px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+        .popup-desc { font-size: 0.8rem; line-height: 1.4; color: #cbd5e1; }
+        .popup-tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; background: #0369a1; color: #e0f2fe; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <div class="header">
+            <h1>🌐 GeoServer & WebGIS Mock</h1>
+            <p>Laboratório de Geoprocessamento GEOSER / UFS</p>
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                Túnel WireGuard Zero-Trust Ativo (Pangolin Gateway)
+            </div>
+        </div>
+        <div class="content">
+            <div class="section-title">Infraestrutura do Projeto</div>
+            <div class="info-card">
+                <div class="info-row"><span class="info-label">Prédio Central:</span><span class="info-value">CT-09 (Sala 101)</span></div>
+                <div class="info-row"><span class="info-label">Prédio Workstations:</span><span class="info-value">CT-12 (Sala 201)</span></div>
+                <div class="info-row"><span class="info-label">Total de Pontos Cat.6:</span><span class="info-value">97 Pontos</span></div>
+                <div class="info-row"><span class="info-label">Enlace Inter-Prédios:</span><span class="info-value">10Gbps Monomodo</span></div>
+            </div>
+
+            <div class="section-title">Metadados Geoespaciais (OGC)</div>
+            <div class="info-card">
+                <div class="info-row"><span class="info-label">CRS / Projeção:</span><span class="info-value">EPSG:4674 (SIRGAS 2000)</span></div>
+                <div class="info-row"><span class="info-label">Serviço OGC:</span><span class="info-value">WMS 1.3.0 & WFS 2.0</span></div>
+                <div class="info-row"><span class="info-label">SGBD Espacial:</span><span class="info-value">PostgreSQL 16 + PostGIS 3.4</span></div>
+                <div class="info-row"><span class="info-label">Protocolo de Borda:</span><span class="info-value">TLS 1.3 + WireGuard</span></div>
+            </div>
+
+            <div class="section-title">Integração com QGIS / ArcGIS</div>
+            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px;">
+                Para abrir no software desktop de GIS (QGIS), copie a URL de vetor abaixo:
+            </p>
+            <input type="text" id="qgisUrl" readonly value="https://geoserver.localhost/geoserver/layers/ufs_infraestrutura.geojson" style="width: 100%; padding: 8px; background: #0f172a; border: 1px solid #334155; color: #38bdf8; font-size: 0.75rem; border-radius: 4px; margin-bottom: 6px;">
+            <button class="btn btn-secondary" onclick="copyQgisUrl()">📋 Copiar URL para o QGIS</button>
+            <a class="btn" href="/geoserver/layers/ufs_infraestrutura.geojson" target="_blank">📥 Baixar GeoJSON Bruto</a>
+            <a class="btn btn-secondary" href="/geoserver/wms" target="_blank" style="margin-top: 6px;">📄 Ver WMS Capabilities (XML)</a>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        function copyQgisUrl() {
+            var copyText = document.getElementById("qgisUrl");
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value);
+            alert("URL copiada! No QGIS, vá em: Camada -> Adicionar Camada -> Adicionar Camada Vetorial -> Protocolo: HTTPS -> cole a URL.");
+        }
+
+        // Inicializar mapa centrado no Campus UFS São Cristóvão
+        var map = L.map('map').setView([-10.9265, -37.1030], 16);
+
+        // Camadas base (OSM e Satélite)
+        var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors | GEOSER UFS'
+        });
+
+        var satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        });
+
+        satelite.addTo(map); // Satélite como padrão
+
+        var baseMaps = {
+            "Satélite (Alta Resolução)": satelite,
+            "Mapa Cartográfico (OSM)": osm
+        };
+
+        var overlayMaps = {};
+
+        // Carregar Camada 1: Infraestrutura UFS
+        fetch('/geoserver/layers/ufs_infraestrutura.geojson')
+            .then(res => res.json())
+            .then(data => {
+                var ufsLayer = L.geoJSON(data, {
+                    style: function(feature) {
+                        if (feature.geometry.type === "Polygon") {
+                            return { color: "#38bdf8", weight: 2, fillOpacity: 0.15, dashArray: "4" };
+                        } else if (feature.geometry.type === "LineString") {
+                            return { color: "#f59e0b", weight: 4, opacity: 0.9 };
+                        }
+                    },
+                    pointToLayer: function(feature, latlng) {
+                        var color = feature.properties.id === "CT-09" ? "#ef4444" : "#10b981";
+                        return L.circleMarker(latlng, {
+                            radius: 10,
+                            fillColor: color,
+                            color: "#fff",
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.9
+                        });
+                    },
+                    onEachFeature: function(feature, layer) {
+                        var p = feature.properties;
+                        var content = `<div class="popup-title">${p.nome || p.id}</div>`;
+                        if (p.sala) content += `<div class="popup-desc"><strong>Local:</strong> ${p.sala}</div>`;
+                        if (p.funcao) content += `<div class="popup-desc"><strong>Função:</strong> ${p.funcao}</div>`;
+                        if (p.vlan) content += `<div class="popup-desc"><strong>Segmentação:</strong> ${p.vlan}</div>`;
+                        if (p.pontos_cat6) content += `<div class="popup-desc"><strong>Cabeamento Cat.6:</strong> ${p.pontos_cat6} pontos</div>`;
+                        if (p.tipo) content += `<div class="popup-desc"><strong>Tipo:</strong> ${p.tipo} (${p.extensao})</div>`;
+                        if (p.status) content += `<span class="popup-tag">${p.status}</span>`;
+                        layer.bindPopup(content);
+                    }
+                }).addTo(map);
+
+                overlayMaps["Infraestrutura UFS (CT-09 & CT-12)"] = ufsLayer;
+                L.control.layers(baseMaps, overlayMaps, { collapsed: false }).addTo(map);
+            });
+
+        // Carregar Camada 2: Estações de Pesquisa em Sergipe
+        fetch('/geoserver/layers/estacoes_pesquisa.geojson')
+            .then(res => res.json())
+            .then(data => {
+                var estacoesLayer = L.geoJSON(data, {
+                    pointToLayer: function(feature, latlng) {
+                        return L.circleMarker(latlng, {
+                            radius: 8,
+                            fillColor: "#8b5cf6",
+                            color: "#ffffff",
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.85
+                        });
+                    },
+                    onEachFeature: function(feature, layer) {
+                        var p = feature.properties;
+                        var content = `<div class="popup-title">${p.codigo}: ${p.nome}</div>`;
+                        content += `<div class="popup-desc"><strong>Município:</strong> ${p.municipio}</div>`;
+                        content += `<div class="popup-desc"><strong>Sensores:</strong> ${p.sensor}</div>`;
+                        content += `<div class="popup-desc"><strong>Transmissão:</strong> ${p.transmissao}</div>`;
+                        content += `<span class="popup-tag" style="background:#6d28d9;">${p.status}</span>`;
+                        layer.bindPopup(content);
+                    }
+                });
+                overlayMaps["Estações GEOSER (Sergipe)"] = estacoesLayer;
+            });
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{
+  "type": "FeatureCollection",
+  "name": "ufs_infraestrutura_geoser",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::4674" } },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CT-09",
+        "nome": "Prédio de Engenharia Química / Alimentos (CT-09)",
+        "sala": "Sala 101 - Laboratório de Automação e Redes",
+        "funcao": "Nó Central Gateway Pangolin Bare-Metal + GeoServer PostGIS",
+        "vlan": "VLAN 10 (Gerência) / VLAN 20 (GeoServer/PostGIS)",
+        "pontos_cat6": 49,
+        "rack": "Rack 24U - Switch 48p PoE+",
+        "status": "OPERACIONAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-37.1035, -10.9268]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CT-12",
+        "nome": "Prédio de Engenharia de Materiais (CT-12)",
+        "sala": "Sala 201 - Laboratório de Geoprocessamento GEOSER",
+        "funcao": "48 Workstations de Processamento Pesado (QGIS/ArcGIS)",
+        "vlan": "VLAN 40 (Workstations GEOSER)",
+        "pontos_cat6": 48,
+        "rack": "Rack 24U - Switch 48p PoE+",
+        "status": "OPERACIONAL"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-37.1022, -10.9255]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "BACKBONE-UFS",
+        "nome": "Enlace de Fibra Óptica Inter-Prédios (CT-09 ⇄ CT-12)",
+        "tipo": "Backbone 10Gbps Monomodo",
+        "extensao": "220 metros",
+        "status": "ATIVO"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-37.1035, -10.9268],
+          [-37.1028, -10.9260],
+          [-37.1022, -10.9255]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "CAMPUS-UFS",
+        "nome": "Campus São Cristóvão - UFS",
+        "area_ha": "105.4 ha",
+        "municipio": "São Cristóvão / SE"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-37.1080, -10.9285],
+            [-37.1000, -10.9290],
+            [-37.0980, -10.9230],
+            [-37.1060, -10.9220],
+            [-37.1080, -10.9285]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Configuração estática do Traefik v3 para o Pangolin Gateway
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+api:
+  dashboard: true
+  insecure: true
+
+entryPoints:
+  web:
+    address: ":80"
+  websecure:
+    address: ":443"
+    transport:
+      respondingTimeouts:
+        readTimeout: "30m"
+
+experimental:
+  plugins:
+    badger:
+      moduleName: "github.com/fosrl/badger"
+      version: "v1.8.0"
+
+providers:
+  file:
+    directory: "/etc/traefik"
+    watch: true
+  http:
+    endpoint: "http://pangolin:3001/api/v1/traefik-config"
+    pollInterval: "2s"
+
+log:
+  level: INFO
+  filePath: "/var/log/traefik/traefik.log"
+
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+
+certificatesResolvers:
+  none:
+    acme:
+      email: "admin@geoserver.ufs.br"
+      storage: "/letsencrypt/acme.json"
+      httpChallenge:
+        entryPoint: "web"

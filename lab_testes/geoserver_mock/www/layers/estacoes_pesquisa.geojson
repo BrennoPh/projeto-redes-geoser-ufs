@@ -1,0 +1,67 @@
+{
+  "type": "FeatureCollection",
+  "name": "estacoes_pesquisa_geoser_se",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG::4674" } },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "codigo": "EST-01",
+        "nome": "Estação Hidrológica Foz do Rio Sergipe",
+        "municipio": "Aracaju",
+        "sensor": "Turbidez, Salinidade e Nível",
+        "transmissao": "4G/LoRaWAN via Pangolin Gateway",
+        "status": "ONLINE"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-37.0450, -10.9550]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "codigo": "EST-02",
+        "nome": "Estação Agrometeorológica Vale do Cotinguiba",
+        "municipio": "Laranjeiras",
+        "sensor": "Estação Meteorológica Completa",
+        "transmissao": "Satélite/4G via Pangolin Gateway",
+        "status": "ONLINE"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-37.1720, -10.8050]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "codigo": "EST-03",
+        "nome": "Estação de Monitoramento Serra de Itabaiana",
+        "municipio": "Itabaiana",
+        "sensor": "Pluviômetro e Sensoriamento de Umidade de Solo",
+        "transmissao": "Fibra / Pangolin Site Connector",
+        "status": "ONLINE"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-37.3400, -10.6850]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "codigo": "EST-04",
+        "nome": "Estação Xingó / Alto Sertão",
+        "municipio": "Canindé de São Francisco",
+        "sensor": "Estação Radiométrica e Evapotranspiração",
+        "transmissao": "Satélite / Pangolin WireGuard",
+        "status": "ONLINE"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-37.7890, -9.6450]
+      }
+    }
+  ]
+}

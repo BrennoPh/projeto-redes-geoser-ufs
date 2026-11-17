@@ -1,0 +1,103 @@
+services:
+  # -------------------------------------------------------------------------
+  # 1. PANGOLIN CORE: Painel de Controle, RBAC e Autenticação Local com MFA
+  # -------------------------------------------------------------------------
+  pangolin:
+    image: docker.io/fosrl/pangolin:latest
+    container_name: pangolin_core
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+      - "3002:3002"
+    volumes:
+      - ./config/pangolin:/app/config
+    environment:
+      - TZ=America/Maceio
+    networks:
+      - lab_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/api/v1/"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+
+  # -------------------------------------------------------------------------
+  # 2. GERBIL: Gateway WireGuard Tunelado
+  # -------------------------------------------------------------------------
+  gerbil:
+    image: docker.io/fosrl/gerbil:latest
+    container_name: pangolin_gerbil
+    restart: unless-stopped
+    depends_on:
+      pangolin:
+        condition: service_healthy
+    command:
+      - --reachableAt=http://gerbil:3004
+      - --generateAndSaveKeyTo=/var/config/key
+      - --remoteConfig=http://pangolin:3001/api/v1/
+    volumes:
+      - ./config/gerbil:/var/config
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    ports:
+      - "51820:51820/udp"
+      - "21820:21820/udp"
+      - "80:80"
+      - "443:443"
+      - "8443:443"
+      - "8088:80"
+    networks:
+      - lab_net
+
+  # -------------------------------------------------------------------------
+  # 3. TRAEFIK: Proxy Reverso e Terminação SSL/TLS
+  # -------------------------------------------------------------------------
+  traefik:
+    image: docker.io/traefik:v3.6
+    container_name: pangolin_traefik
+    restart: unless-stopped
+    network_mode: service:gerbil
+    depends_on:
+      pangolin:
+        condition: service_healthy
+    command:
+      - --configFile=/etc/traefik/traefik_config.yml
+    volumes:
+      - ./config/traefik:/etc/traefik:ro
+      - ./config/letsencrypt:/letsencrypt
+      - ./config/traefik/logs:/var/log/traefik
+
+  # -------------------------------------------------------------------------
+  # 4. SIMULADOR DO GEOSERVER / POSTGIS (VLAN 20)
+  # -------------------------------------------------------------------------
+  geoserver_mock:
+    image: nginx:alpine
+    container_name: geoserver_mock
+    restart: unless-stopped
+    volumes:
+      - ./geoserver_mock/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./geoserver_mock/www:/usr/share/nginx/html:ro
+    ports:
+      - "8082:80"
+    networks:
+      - lab_net
+
+  # -------------------------------------------------------------------------
+  # 5. WORKSTATION DE GEOPROCESSAMENTO SIMULADA (VLAN 40)
+  # -------------------------------------------------------------------------
+  workstation_mock:
+    build:
+      context: ./workstation_mock
+    container_name: workstation_sala201_ws01
+    restart: unless-stopped
+    ports:
+      - "2222:22"
+    networks:
+      - lab_net
+
+networks:
+  lab_net:
+    name: ufs_geoser_lab_net
+    driver: bridge

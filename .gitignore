@@ -1,0 +1,14 @@
+# Logs
+*.log
+lab_testes/config/traefik/logs/*
+lab_testes/config/pangolin/logs/*
+
+# Let's Encrypt / ACME certs
+lab_testes/config/letsencrypt/*
+lab_testes/config/pangolin/letsencrypt/*
+!lab_testes/config/letsencrypt/.gitkeep
+!lab_testes/config/pangolin/letsencrypt/.gitkeep
+
+# System files
+.DS_Store
+Thumbs.db
