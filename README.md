@@ -21,6 +21,7 @@ Este repositório contém o **Projeto Executivo de Infraestrutura de Redes**, o 
 
 ```text
 .
+├── MANUAL_EXECUTIVO.md                         # Manual Executivo comercial da solução (visão gerencial e lista de compras)
 ├── PROJETO_EXECUTIVO_REDES_GEOSER_PANGOLIN.md  # Documento técnico completo (Escopo, Viabilidade, Requisitos)
 ├── MAPA_LOGICO_E_CONFIGURACAO_TESTES.md        # Mapa lógico L2/L3, endereçamento IP e plano de testes
 ├── Projeto-2026-2-EDITAL-SELECAO-PUBLICA-...   # Edital FEST 011/2025 de referência
