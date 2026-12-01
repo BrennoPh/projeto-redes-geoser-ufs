@@ -97,6 +97,24 @@ services:
     networks:
       - lab_net
 
+  # -------------------------------------------------------------------------
+  # 6. WORKSTATION GRÁFICA LINUX (DESKTOP XFCE VIA NAVEGADOR - VLAN 40)
+  # -------------------------------------------------------------------------
+  workstation_desktop:
+    image: lscr.io/linuxserver/webtop:alpine-xfce
+    container_name: workstation_desktop_ws01
+    restart: unless-stopped
+    shm_size: "1gb"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Maceio
+      - TITLE=Workstation 01 - GEOSER (Sala 201 CT-12)
+    ports:
+      - "6080:3000"
+    networks:
+      - lab_net
+
 networks:
   lab_net:
     name: ufs_geoser_lab_net

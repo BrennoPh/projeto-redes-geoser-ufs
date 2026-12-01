@@ -32,13 +32,12 @@ Este roteiro foi preparado para você gravar os **4 vídeos curtos (1m30s a 2m00
 
 ---
 
-## 🎥 Vídeo 2 — Operando uma Estação de Trabalho pelo Navegador (~2m 00s)
-* **Objetivo:** Demonstrar na prática um pesquisador usando uma estação potente do laboratório diretamente do navegador.
+## 🎥 Vídeo 2 — Operando a Área de Trabalho e Terminal da Estação pelo Navegador (~2m 00s)
+* **Objetivo:** Demonstrar na prática um pesquisador operando o **Desktop Gráfico Linux (XFCE)** e o terminal de uma estação potente do laboratório diretamente pelo navegador.
 * **O que mostrar na tela:**
-  1. Abrir uma nova aba em **`https://ssh.localhost`** (ou link da AWS).
-  2. Mostrar o aviso do navegador (se local, clicar em *Avançado -> Continuar*) e mostrar o terminal abrindo direto na janela do navegador.
-  3. Logar com usuário **`pesquisador`** e senha **`geoser2026`**.
-  4. Digitar os comandos abaixo devagar para aparecerem bem na gravação:
+  1. Abrir **`https://desktop.<SEU_IP>.sslip.io`** (ou `http://localhost:6080`) no navegador, mostrando a área de trabalho gráfica completa da Workstation (clicável com mouse, com menu *Applications*, *Task Manager / Monitor de Processos* para visualizar CPU/RAM e processos ao vivo, e *Terminal*).
+  2. Abrir uma aba em **`https://terminal.<SEU_IP>.sslip.io`** (ou `https://ssh.localhost`) e logar com usuário **`pesquisador`** e senha **`geoser2026`**.
+  3. Digitar os comandos abaixo devagar para aparecerem bem na gravação:
      ```bash
      whoami && hostname
      ip addr show eth0
@@ -46,20 +45,19 @@ Este roteiro foi preparado para você gravar os **4 vídeos curtos (1m30s a 2m00
      mkdir -p ~/projeto_sergipe && echo "Processamento Sentinel-2 OK" > ~/projeto_sergipe/status.log && cat ~/projeto_sergipe/status.log
      ```
 * **Fala sugerida (Narração):**
-  > *"Agora vamos simular um pesquisador acessando de casa uma das 48 estações de trabalho da Sala 201 diretamente pelo navegador web, sem precisar instalar nenhum programa extra. Ao informar minhas credenciais, tenho acesso imediato ao terminal da estação no campus. Veja que, dentro da rede interna do laboratório, a estação consulta o servidor de mapas em alta velocidade e executa rotinas de processamento pesadas sem que eu precise baixar dezenas de gigabytes para o meu notebook pessoal."*
+  > *"Agora vamos simular um pesquisador acessando de casa uma das 48 estações de trabalho da Sala 201 diretamente pelo navegador web, sem precisar instalar nenhum programa extra. Aqui vemos a área de trabalho gráfica completa do computador do laboratório rodando dentro do navegador, com gerenciador de arquivos e monitor de processos em tempo real, além do terminal remoto. A estação consulta o servidor de mapas em alta velocidade na rede interna e executa rotinas pesadas sem que eu precise baixar dezenas de gigabytes para o meu notebook pessoal."*
 
 ---
 
-## 🎥 Vídeo 3 — Visualizador de Mapas (WebGIS) e Integração com QGIS (~2m 00s)
-* **Objetivo:** Demonstrar a visualização real dos dados geoespaciais no navegador e como conectar no QGIS.
+## 🎥 Vídeo 3 — Central de Processamentos, WebGIS e Integração com QGIS (~2m 00s)
+* **Objetivo:** Demonstrar a interface navegável completa com mapas espaciais, disparo de processamentos e telemetria das estações.
 * **O que mostrar na tela:**
-  1. Abrir **`https://geoserver.localhost`** (ou `http://localhost:8082`) no navegador.
-  2. Mostrar o mapa de satélite centrado no **Campus UFS São Cristóvão**.
-  3. Clicar no marcador vermelho (**Prédio CT-09 - Sala 101**) e no marcador verde (**Prédio CT-12 - Sala 201**) exibindo os pop-ups com os 49 e 48 pontos Cat.6 e o link de fibra de 10 Gbps (linha amarela).
-  4. Alternar no menu superior direito do mapa para ligar a camada **"Estações GEOSER (Sergipe)"** e mudar entre Satélite e Mapa Cartográfico.
-  5. Clicar no botão **"Copiar URL para o QGIS"** e (se tiver o QGIS instalado) abrir o QGIS, ir em *Camada ➔ Adicionar Camada Vetorial ➔ Protocolo HTTP* e plotar o arquivo `ufs_infraestrutura.geojson` na tela.
+  1. Abrir **`https://geoserver.<SEU_IP>.sslip.io`** (ou `http://localhost:8082`) no navegador.
+  2. Na aba **🗺️ Mapa Espacial**, clicar nos marcadores **CT-09 (Sala 101)** e **CT-12 (Sala 201)** e ligar a camada **"Estações GEOSER (Sergipe)"**.
+  3. Clicar na aba **⚙️ Central de Processamentos**: mostrar os KPIs e barras de progresso ao vivo, clicar em **"+ Novo Processamento"** para disparar um job Sentinel-2/Landsat-9 e clicar em **"Ver Logs GDAL/PostGIS"**.
+  4. Clicar na aba **🖥️ Estações & Recursos** (mostrar carga de CPU/GPU/RAM dos servidores e workstations) e na aba **📚 Catálogo OGC & QGIS** (inspecionar o GeoJSON ao vivo e copiar a URL para o QGIS).
 * **Fala sugerida (Narração):**
-  > *"Neste terceiro passo, acessamos o portal visual de mapas protegidos da solução. Aqui os pesquisadores consultam por imagem de satélite toda a infraestrutura distribuída entre os prédios CT-09 e CT-12, bem como as estações de monitoramento distribuídas pelo estado de Sergipe. Além disso, com um clique copiamos o endereço padronizado para carregar essas camadas diretamente dentro de softwares profissionais de geoprocessamento como o QGIS."*
+  > *"Neste terceiro passo, acessamos o portal unificado de mapas e processamentos da solução. Aqui os pesquisadores navegam pelo mapa de satélite do Campus UFS e das estações em Sergipe, acompanham os jobs de processamento em andamento, disparam novas análises de satélite e monitoram o consumo de CPU e GPU de cada estação em tempo real — além de copiar com um clique a URL padronizada para abrir as camadas diretamente no QGIS."*
 
 ---
 
@@ -72,7 +70,7 @@ Este roteiro foi preparado para você gravar os **4 vídeos curtos (1m30s a 2m00
      ./test_connectivity.sh
      docker logs pangolin_gerbil | grep -E "WireGuard|Peer" | tail -n 10
      ```
-  3. Mostrar os **7 testes aprovados (0 falhas)** e a interface `wg0` ativa com o peer criptografado.
+  3. Mostrar os **8 testes aprovados (0 falhas)** e a interface `wg0` ativa com o peer criptografado.
 * **Fala sugerida (Narração):**
   > *"Por fim, realizamos o teste de segurança e validação técnica. Ao tentar acessar o endereço do servidor de mapas em uma janela anônima sem autenticação, o gateway intercepta a chamada imediatamente e exige login. No terminal de homologação, executamos a bateria automatizada com 7 verificações de serviço, WMS, GeoJSON, SSH e bloqueio perimetral — todas aprovadas — além de confirmar o túnel criptografado ativo sem nenhuma porta sensível exposta na borda."*
 

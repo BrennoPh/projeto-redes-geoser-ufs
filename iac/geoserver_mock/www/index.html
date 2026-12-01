@@ -3,176 +3,866 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeoServer GEOSER / UFS - Visualizador de Camadas Espaciais (WebGIS)</title>
+    <title>GeoServer GEOSER / UFS - Central WebGIS e Processamentos</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
+        :root {
+            --bg-app: #090e1a;
+            --bg-panel: #111827;
+            --bg-card: #1a2335;
+            --bg-hover: #222e46;
+            --border: #2a3750;
+            --primary: #38bdf8;
+            --primary-solid: #0284c7;
+            --primary-hover: #0369a1;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #a78bfa;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif; }
-        body { display: flex; height: 100vh; overflow: hidden; background: #0f172a; color: #e2e8f0; }
-        #sidebar { width: 380px; background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.5); }
-        .header { padding: 18px 20px; background: #0f172a; border-bottom: 1px solid #334155; }
-        .header h1 { font-size: 1.15rem; color: #38bdf8; display: flex; align-items: center; gap: 8px; font-weight: 700; }
-        .header p { font-size: 0.8rem; color: #94a3b8; margin-top: 4px; }
-        .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; background: #064e3b; color: #34d399; padding: 3px 8px; border-radius: 9999px; margin-top: 8px; }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
-        .content { flex: 1; overflow-y: auto; padding: 16px 20px; }
-        .section-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; font-weight: 700; margin-bottom: 8px; margin-top: 14px; }
-        .info-card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 0.85rem; }
-        .info-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: var(--bg-app); color: var(--text-main); }
+
+        /* Top Navigation Bar */
+        .topbar {
+            height: 60px;
+            min-height: 60px;
+            background: #0d1424;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            gap: 16px;
+            z-index: 1200;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-logo { font-size: 1.4rem; }
+        .brand-text h1 { font-size: 1rem; color: var(--primary); font-weight: 700; line-height: 1.1; }
+        .brand-text span { font-size: 0.72rem; color: var(--text-muted); }
+
+        .nav-tabs { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s;
+        }
+        .tab-btn:hover { background: var(--bg-card); color: var(--text-main); }
+        .tab-btn.active { background: rgba(56, 189, 248, 0.14); color: var(--primary); border-color: rgba(56, 189, 248, 0.4); }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 5px 12px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.35; } 100% { opacity: 1; } }
+
+        /* View Containers */
+        .main-area { flex: 1; overflow: hidden; position: relative; }
+        .view-panel { display: none; width: 100%; height: 100%; overflow-y: auto; }
+        .view-panel.active { display: block; }
+        #view-map.active { display: flex; overflow: hidden; }
+
+        /* Map View Sidebar */
+        #sidebar { width: 350px; min-width: 310px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; padding: 16px 18px; z-index: 1000; }
+        .section-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #64748b; font-weight: 700; margin: 14px 0 8px; }
+        .section-title:first-child { margin-top: 0; }
+        .info-card { background: var(--bg-app); border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; margin-bottom: 10px; font-size: 0.82rem; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
         .info-row:last-child { margin-bottom: 0; }
-        .info-label { color: #94a3b8; }
-        .info-value { color: #f1f5f9; font-weight: 600; }
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 10px; background: #0284c7; color: white; border: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; margin-top: 8px; text-decoration: none; }
-        .btn:hover { background: #0369a1; }
-        .btn-secondary { background: #334155; color: #cbd5e1; }
-        .btn-secondary:hover { background: #475569; }
+        .info-label { color: var(--text-muted); }
+        .info-value { color: var(--text-main); font-weight: 600; text-align: right; }
+
+        .btn-group-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 12px;
+            background: var(--primary-solid);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s;
+            text-decoration: none;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .btn-block { width: 100%; margin-top: 6px; }
+        .btn-secondary { background: #263449; color: #e2e8f0; border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #334155; }
+        .btn-sm { padding: 5px 10px; font-size: 0.76rem; }
+        .btn-danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.3); }
+
         #map { flex: 1; height: 100%; background: #020617; }
         .leaflet-popup-content-wrapper { background: #1e293b; color: #f1f5f9; border: 1px solid #475569; border-radius: 8px; }
         .leaflet-popup-tip { background: #1e293b; }
         .popup-title { font-size: 0.95rem; font-weight: 700; color: #38bdf8; margin-bottom: 6px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
         .popup-desc { font-size: 0.8rem; line-height: 1.4; color: #cbd5e1; }
         .popup-tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; background: #0369a1; color: #e0f2fe; margin-top: 6px; }
+
+        /* Page Container for Dashboard Views */
+        .page-wrap { max-width: 1260px; margin: 0 auto; padding: 24px; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 22px; }
+        .page-header h2 { font-size: 1.35rem; font-weight: 700; }
+        .page-header p { font-size: 0.86rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* KPI Grid */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .kpi-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+        .kpi-label { font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; letter-spacing: 0.04em; }
+        .kpi-val { font-size: 1.85rem; font-weight: 800; margin-top: 6px; color: var(--text-main); }
+        .kpi-sub { font-size: 0.76rem; color: var(--success); margin-top: 4px; }
+
+        /* Filter Bar */
+        .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filter-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .filter-btn.active { background: var(--primary-solid); color: #fff; border-color: var(--primary-solid); }
+
+        /* Job Cards */
+        .jobs-list { display: flex; flex-direction: column; gap: 14px; }
+        .job-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; transition: border-color 0.2s; }
+        .job-card:hover { border-color: rgba(56, 189, 248, 0.45); }
+        .job-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+        .job-id { font-family: monospace; font-size: 0.76rem; color: var(--primary); background: rgba(56, 189, 248, 0.1); padding: 2px 8px; border-radius: 4px; margin-right: 8px; }
+        .job-title { font-size: 1rem; font-weight: 700; }
+        .job-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+        .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+        .badge-running { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+        .badge-queued { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .badge-done { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-paused { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+        .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .progress-bar { flex: 1; height: 9px; background: #090e1a; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.5s ease; }
+        .progress-fill.done { background: linear-gradient(90deg, #059669, #34d399); }
+        .progress-fill.paused { background: #64748b; }
+        .progress-pct { font-size: 0.82rem; font-weight: 700; min-width: 44px; text-align: right; }
+
+        .job-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .job-logs { display: none; margin-top: 12px; background: #050811; border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-family: monospace; font-size: 0.77rem; color: #a5f3fc; line-height: 1.5; max-height: 190px; overflow-y: auto; white-space: pre-wrap; }
+        .job-logs.open { display: block; }
+
+        /* Stations & Telemetry Grid */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+        .node-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+        .node-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .node-head h3 { font-size: 0.96rem; font-weight: 700; }
+        .metric-row { margin-bottom: 9px; }
+        .metric-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 4px; }
+        .metric-bar { height: 7px; background: #090e1a; border-radius: 999px; overflow: hidden; }
+        .metric-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+        /* OGC Catalog */
+        .ogc-viewer { margin-top: 20px; background: #050811; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+        .ogc-viewer pre { font-family: monospace; font-size: 0.78rem; color: #7dd3fc; max-height: 320px; overflow: auto; margin-top: 10px; white-space: pre-wrap; word-break: break-word; }
+
+        /* Modal */
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }
+        .modal h3 { font-size: 1.12rem; margin-bottom: 14px; color: var(--primary); }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; padding: 9px 11px; background: var(--bg-app); border: 1px solid var(--border); border-radius: 6px; color: var(--text-main); font-size: 0.86rem; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+        @media (max-width: 820px) {
+            #view-map.active { flex-direction: column; overflow-y: auto; }
+            #sidebar { width: 100%; max-height: 45vh; border-right: none; border-bottom: 1px solid var(--border); }
+            #map { min-height: 55vh; }
+            .status-pill { display: none; }
+        }
     </style>
 </head>
 <body>
-    <div id="sidebar">
-        <div class="header">
-            <h1>🌐 GeoServer & WebGIS Mock</h1>
-            <p>Laboratório de Geoprocessamento GEOSER / UFS</p>
-            <div class="status-badge">
-                <span class="status-dot"></span>
-                Túnel WireGuard Zero-Trust Ativo (Pangolin Gateway)
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-logo">🌐</div>
+            <div class="brand-text">
+                <h1>GeoServer GEOSER / UFS</h1>
+                <span>Central WebGIS, Estações &amp; Processamentos (CT-09 &amp; CT-12)</span>
             </div>
         </div>
-        <div class="content">
-            <div class="section-title">Infraestrutura do Projeto</div>
-            <div class="info-card">
-                <div class="info-row"><span class="info-label">Prédio Central:</span><span class="info-value">CT-09 (Sala 101)</span></div>
-                <div class="info-row"><span class="info-label">Prédio Workstations:</span><span class="info-value">CT-12 (Sala 201)</span></div>
-                <div class="info-row"><span class="info-label">Total de Pontos Cat.6:</span><span class="info-value">97 Pontos</span></div>
-                <div class="info-row"><span class="info-label">Enlace Inter-Prédios:</span><span class="info-value">10Gbps Monomodo</span></div>
-            </div>
 
-            <div class="section-title">Metadados Geoespaciais (OGC)</div>
-            <div class="info-card">
-                <div class="info-row"><span class="info-label">CRS / Projeção:</span><span class="info-value">EPSG:4674 (SIRGAS 2000)</span></div>
-                <div class="info-row"><span class="info-label">Serviço OGC:</span><span class="info-value">WMS 1.3.0 & WFS 2.0</span></div>
-                <div class="info-row"><span class="info-label">SGBD Espacial:</span><span class="info-value">PostgreSQL 16 + PostGIS 3.4</span></div>
-                <div class="info-row"><span class="info-label">Protocolo de Borda:</span><span class="info-value">TLS 1.3 + WireGuard</span></div>
-            </div>
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchView('map', this)">🗺️ Mapa Espacial</button>
+            <button class="tab-btn" onclick="switchView('jobs', this)">⚙️ Central de Processamentos</button>
+            <button class="tab-btn" onclick="switchView('nodes', this)">🖥️ Estações &amp; Recursos</button>
+            <button class="tab-btn" onclick="switchView('catalog', this)">📚 Catálogo OGC &amp; QGIS</button>
+        </nav>
 
-            <div class="section-title">Integração com QGIS / ArcGIS</div>
-            <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px;">
-                Para abrir no software desktop de GIS (QGIS), copie a URL de vetor abaixo:
-            </p>
-            <input type="text" id="qgisUrl" readonly value="https://geoserver.localhost/geoserver/layers/ufs_infraestrutura.geojson" style="width: 100%; padding: 8px; background: #0f172a; border: 1px solid #334155; color: #38bdf8; font-size: 0.75rem; border-radius: 4px; margin-bottom: 6px;">
-            <button class="btn btn-secondary" onclick="copyQgisUrl()">📋 Copiar URL para o QGIS</button>
-            <a class="btn" href="/geoserver/layers/ufs_infraestrutura.geojson" target="_blank">📥 Baixar GeoJSON Bruto</a>
-            <a class="btn btn-secondary" href="/geoserver/wms" target="_blank" style="margin-top: 6px;">📄 Ver WMS Capabilities (XML)</a>
+        <div class="status-pill">
+            <span class="status-dot"></span>
+            Túnel Zero-Trust Ativo
+        </div>
+    </header>
+
+    <main class="main-area">
+        <!-- ================= ABA 1: MAPA ESPACIAL (WebGIS) ================= -->
+        <section id="view-map" class="view-panel active">
+            <aside id="sidebar">
+                <div class="section-title">Navegação Rápida no Campus</div>
+                <div class="btn-group-row">
+                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.9268, -37.1035, 18)">📍 Prédio CT-09</button>
+                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.9255, -37.1022, 18)">📍 Prédio CT-12</button>
+                </div>
+                <button class="btn btn-secondary btn-sm btn-block" onclick="focusLocation(-10.50, -37.25, 9)">🛰️ Ver Estações em Todo Sergipe</button>
+
+                <div class="section-title">Infraestrutura do Projeto</div>
+                <div class="info-card">
+                    <div class="info-row"><span class="info-label">Prédio Central:</span><span class="info-value">CT-09 (Sala 101 — 49 pts)</span></div>
+                    <div class="info-row"><span class="info-label">Prédio Workstations:</span><span class="info-value">CT-12 (Sala 201 — 48 pts)</span></div>
+                    <div class="info-row"><span class="info-label">Total Cabeamento:</span><span class="info-value">97 Pontos Cat.6</span></div>
+                    <div class="info-row"><span class="info-label">Backbone Óptico:</span><span class="info-value">20 Gbps LACP (220m)</span></div>
+                </div>
+
+                <div class="section-title">Metadados Geoespaciais (OGC)</div>
+                <div class="info-card">
+                    <div class="info-row"><span class="info-label">CRS / Projeção:</span><span class="info-value">EPSG:4674 (SIRGAS 2000)</span></div>
+                    <div class="info-row"><span class="info-label">Serviço OGC:</span><span class="info-value">WMS 1.3.0 &amp; GeoJSON</span></div>
+                    <div class="info-row"><span class="info-label">SGBD Espacial:</span><span class="info-value">PostgreSQL 16 + PostGIS 3.4</span></div>
+                </div>
+
+                <div class="section-title">Integração com QGIS / ArcGIS</div>
+                <input type="text" id="qgisUrl" readonly style="width: 100%; padding: 8px; background: #090e1a; border: 1px solid #2a3750; color: #38bdf8; font-size: 0.74rem; border-radius: 5px; margin-bottom: 6px;">
+                <button class="btn btn-secondary btn-block" onclick="copyQgisUrl()">📋 Copiar URL da Camada para o QGIS</button>
+                <a class="btn btn-block" href="/geoserver/layers/ufs_infraestrutura.geojson" download="ufs_infraestrutura.geojson">📥 Baixar GeoJSON (Infraestrutura UFS)</a>
+                <a class="btn btn-secondary btn-block" href="/geoserver/wms" target="_blank">📄 Ver WMS Capabilities (XML)</a>
+            </aside>
+            <div id="map"></div>
+        </section>
+
+        <!-- ================= ABA 2: CENTRAL DE PROCESSAMENTOS ================= -->
+        <section id="view-jobs" class="view-panel">
+            <div class="page-wrap">
+                <div class="page-header">
+                    <div>
+                        <h2>⚙️ Central de Processamentos Geoespaciais</h2>
+                        <p>Acompanhe e dispare rotinas pesadas (GDAL, Rasterio, QGIS Server e PostGIS) executadas remotamente nos nós CT-09 e CT-12.</p>
+                    </div>
+                    <button class="btn" onclick="openJobModal()">+ Novo Processamento</button>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Processamentos Ativos</div>
+                        <div class="kpi-val" id="kpi-running">2</div>
+                        <div class="kpi-sub">Executando em GPU/Multi-core</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Na Fila de Execução</div>
+                        <div class="kpi-val" id="kpi-queued" style="color: var(--warning);">1</div>
+                        <div class="kpi-sub">Aguardando alocação de slot</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Concluídos Hoje</div>
+                        <div class="kpi-val" id="kpi-done" style="color: var(--success);">2</div>
+                        <div class="kpi-sub">100% armazenados na VLAN 20</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Volume Processado Localmente</div>
+                        <div class="kpi-val" id="kpi-gb" style="color: var(--primary);">142,8 GB</div>
+                        <div class="kpi-sub">Zero tráfego bruto na internet</div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="filter-pills">
+                        <button class="filter-btn active" onclick="setJobFilter('all', this)">Todos</button>
+                        <button class="filter-btn" onclick="setJobFilter('running', this)">Em Execução</button>
+                        <button class="filter-btn" onclick="setJobFilter('queued', this)">Na Fila</button>
+                        <button class="filter-btn" onclick="setJobFilter('done', this)">Concluídos</button>
+                    </div>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);">Atualização automática em tempo real (2s)</span>
+                </div>
+
+                <div id="jobs-container" class="jobs-list"></div>
+            </div>
+        </section>
+
+        <!-- ================= ABA 3: ESTAÇÕES & RECURSOS ================= -->
+        <section id="view-nodes" class="view-panel">
+            <div class="page-wrap">
+                <div class="page-header">
+                    <div>
+                        <h2>🖥️ Infraestrutura, Servidores e Workstations</h2>
+                        <p>Telemetria ao vivo dos servidores centrais do CT-09 (VLAN 20) e estações de geoprocessamento (VLAN 30 / VLAN 40).</p>
+                    </div>
+                    <div class="filter-pills">
+                        <button class="filter-btn active" onclick="setNodeFilter('all', this)">Todos os Prédios</button>
+                        <button class="filter-btn" onclick="setNodeFilter('CT-09', this)">CT-09 (Sala 101)</button>
+                        <button class="filter-btn" onclick="setNodeFilter('CT-12', this)">CT-12 (Sala 201)</button>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">Servidores Centrais (VLAN 20 — 192.168.20.0/24)</h3>
+                <div id="servers-grid" class="grid-2"></div>
+
+                <h3 style="font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;">Estações de Trabalho em Operação (Amostra CT-09 &amp; CT-12)</h3>
+                <div id="workstations-grid" class="grid-3"></div>
+            </div>
+        </section>
+
+        <!-- ================= ABA 4: CATÁLOGO OGC & QGIS ================= -->
+        <section id="view-catalog" class="view-panel">
+            <div class="page-wrap">
+                <div class="page-header">
+                    <div>
+                        <h2>📚 Catálogo de Serviços OGC e Endpoints Reais</h2>
+                        <p>Inspecione ao vivo as respostas XML/GeoJSON servidas pelo servidor Nginx/GeoServer através do túnel seguro.</p>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="node-card">
+                        <div class="node-head">
+                            <h3>Infraestrutura UFS</h3>
+                            <span class="badge badge-done">GeoJSON</span>
+                        </div>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+                            Camada vetorial contendo os nós CT-09 (49 pts), CT-12 (48 pts), enlace óptico 220m e perímetro do campus (EPSG:4674).
+                        </p>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm" onclick="inspectEndpoint('/geoserver/layers/ufs_infraestrutura.geojson')">👁️ Inspecionar JSON</button>
+                            <button class="btn btn-secondary btn-sm" onclick="copyText(window.location.origin + '/geoserver/layers/ufs_infraestrutura.geojson')">📋 Copiar URL</button>
+                        </div>
+                    </div>
+
+                    <div class="node-card">
+                        <div class="node-head">
+                            <h3>Estações GEOSER SE</h3>
+                            <span class="badge badge-done">GeoJSON</span>
+                        </div>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+                            Sensores hidrológicos, agrometeorológicos e radiométricos distribuídos entre Aracaju, Laranjeiras, Itabaiana e Canindé.
+                        </p>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm" onclick="inspectEndpoint('/geoserver/layers/estacoes_pesquisa.geojson')">👁️ Inspecionar JSON</button>
+                            <button class="btn btn-secondary btn-sm" onclick="copyText(window.location.origin + '/geoserver/layers/estacoes_pesquisa.geojson')">📋 Copiar URL</button>
+                        </div>
+                    </div>
+
+                    <div class="node-card">
+                        <div class="node-head">
+                            <h3>WMS Capabilities 1.3.0</h3>
+                            <span class="badge badge-running">OGC XML</span>
+                        </div>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+                            Documento padrão OGC Web Map Service lido automaticamente pelo QGIS e ArcGIS Pro para descoberta de camadas.
+                        </p>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button class="btn btn-sm" onclick="inspectEndpoint('/geoserver/wms')">👁️ Inspecionar XML</button>
+                            <button class="btn btn-secondary btn-sm" onclick="copyText(window.location.origin + '/geoserver/wms')">📋 Copiar URL</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ogc-viewer">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 0.88rem; color: var(--primary);" id="ogc-viewer-title">Resposta Ao Vivo do Servidor: (clique em "Inspecionar" acima)</strong>
+                        <span style="font-size: 0.76rem; color: var(--text-muted);" id="ogc-viewer-status"></span>
+                    </div>
+                    <pre id="ogc-viewer-pre">Aguardando seleção de endpoint...</pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODAL NOVO PROCESSAMENTO ================= -->
+    <div id="jobModal" class="modal-backdrop">
+        <div class="modal">
+            <h3>+ Disparar Novo Processamento Remoto</h3>
+            <div class="form-group">
+                <label>Nome do Projeto / Tarefa</label>
+                <input type="text" id="newJobTitle" placeholder="Ex.: Mapeamento Uso do Solo Bacia Vaza-Barris">
+            </div>
+            <div class="form-group">
+                <label>Fonte de Dados / Satélite</label>
+                <select id="newJobSource">
+                    <option value="Sentinel-2 L2A (28,4 GB)">Sentinel-2 L2A (28,4 GB — 10m)</option>
+                    <option value="Landsat-9 OLI/TIRS (16,2 GB)">Landsat-9 OLI/TIRS (16,2 GB — 30m)</option>
+                    <option value="Nuvem LiDAR UAV (44,0 GB)">Nuvem LiDAR UAV (44,0 GB — Submétrico)</option>
+                    <option value="Banco PostGIS (Consulta Espacial)">Banco PostGIS (Cruzamento Vetorial)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Algoritmo / Pipeline</label>
+                <select id="newJobAlgo">
+                    <option value="Classificação Supervisionada Random Forest">Classificação Supervisionada (Random Forest)</option>
+                    <option value="Cálculo de Índices NDVI / NDWI">Cálculo de Índices Espectrais (NDVI / NDWI)</option>
+                    <option value="Geração de Ortomosaico Alta Resolução">Geração de Ortomosaico Alta Resolução</option>
+                    <option value="Reprojeção Batch SIRGAS 2000 (EPSG:4674)">Reprojeção Batch SIRGAS 2000 (EPSG:4674)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nó de Execução (LAN Interna)</label>
+                <select id="newJobNode">
+                    <option value="WS-CT12-01 (CT-12 Sala 201 | GPU RTX)">WS-CT12-01 (CT-12 Sala 201 | VLAN 40)</option>
+                    <option value="WS-CT12-02 (CT-12 Sala 201 | GPU RTX)">WS-CT12-02 (CT-12 Sala 201 | VLAN 40)</option>
+                    <option value="WS-CT09-01 (CT-09 Sala 101 | Pesquisa)">WS-CT09-01 (CT-09 Sala 101 | VLAN 30)</option>
+                    <option value="SRV-GEO-01 (CT-09 Sala 101 | PostGIS)">SRV-GEO-01 (CT-09 Sala 101 | VLAN 20)</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeJobModal()">Cancelar</button>
+                <button class="btn" onclick="createNewJob()">🚀 Iniciar Job no Servidor</button>
+            </div>
         </div>
     </div>
 
-    <div id="map"></div>
-
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
+        // URL dinâmica para QGIS (funciona local ou AWS)
+        document.getElementById("qgisUrl").value = window.location.origin + "/geoserver/layers/ufs_infraestrutura.geojson";
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Copiado com sucesso:\n" + text);
+            });
+        }
         function copyQgisUrl() {
-            var copyText = document.getElementById("qgisUrl");
-            copyText.select();
-            navigator.clipboard.writeText(copyText.value);
-            alert("URL copiada! No QGIS, vá em: Camada -> Adicionar Camada -> Adicionar Camada Vetorial -> Protocolo: HTTPS -> cole a URL.");
+            var val = document.getElementById("qgisUrl").value;
+            navigator.clipboard.writeText(val).then(() => {
+                alert("URL copiada! No QGIS vá em:\nCamada -> Adicionar Camada -> Adicionar Camada Vetorial -> Protocolo: HTTP(S) -> cole a URL.");
+            });
         }
 
-        // Inicializar mapa centrado no Campus UFS São Cristóvão
-        var map = L.map('map').setView([-10.9265, -37.1030], 16);
+        // Navegação entre abas
+        function switchView(viewId, btnEl) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('view-' + viewId).classList.add('active');
+            btnEl.classList.add('active');
+            if (viewId === 'map') {
+                setTimeout(() => map.invalidateSize(), 100);
+            }
+        }
 
-        // Camadas base (OSM e Satélite)
+        // ================= MAPA LEAFLET =================
+        var map = L.map('map').setView([-10.9262, -37.1028], 16);
+
         var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '© OpenStreetMap contributors | GEOSER UFS'
         });
-
         var satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 19,
-            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+            attribution: 'Tiles © Esri &mdash; GEOSER UFS'
         });
-
-        satelite.addTo(map); // Satélite como padrão
+        satelite.addTo(map);
 
         var baseMaps = {
             "Satélite (Alta Resolução)": satelite,
             "Mapa Cartográfico (OSM)": osm
         };
-
         var overlayMaps = {};
+        var layerControl = L.control.layers(baseMaps, overlayMaps, { collapsed: false }).addTo(map);
 
-        // Carregar Camada 1: Infraestrutura UFS
+        function focusLocation(lat, lng, zoom) {
+            map.flyTo([lat, lng], zoom, { duration: 0.9 });
+        }
+
         fetch('/geoserver/layers/ufs_infraestrutura.geojson')
             .then(res => res.json())
             .then(data => {
                 var ufsLayer = L.geoJSON(data, {
                     style: function(feature) {
                         if (feature.geometry.type === "Polygon") {
-                            return { color: "#38bdf8", weight: 2, fillOpacity: 0.15, dashArray: "4" };
+                            return { color: "#38bdf8", weight: 2, fillOpacity: 0.14, dashArray: "4" };
                         } else if (feature.geometry.type === "LineString") {
-                            return { color: "#f59e0b", weight: 4, opacity: 0.9 };
+                            return { color: "#f59e0b", weight: 4, opacity: 0.92 };
                         }
                     },
                     pointToLayer: function(feature, latlng) {
                         var color = feature.properties.id === "CT-09" ? "#ef4444" : "#10b981";
-                        return L.circleMarker(latlng, {
-                            radius: 10,
-                            fillColor: color,
-                            color: "#fff",
-                            weight: 2,
-                            opacity: 1,
-                            fillOpacity: 0.9
-                        });
+                        return L.circleMarker(latlng, { radius: 10, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.92 });
                     },
                     onEachFeature: function(feature, layer) {
                         var p = feature.properties;
-                        var content = `<div class="popup-title">${p.nome || p.id}</div>`;
-                        if (p.sala) content += `<div class="popup-desc"><strong>Local:</strong> ${p.sala}</div>`;
-                        if (p.funcao) content += `<div class="popup-desc"><strong>Função:</strong> ${p.funcao}</div>`;
-                        if (p.vlan) content += `<div class="popup-desc"><strong>Segmentação:</strong> ${p.vlan}</div>`;
-                        if (p.pontos_cat6) content += `<div class="popup-desc"><strong>Cabeamento Cat.6:</strong> ${p.pontos_cat6} pontos</div>`;
-                        if (p.tipo) content += `<div class="popup-desc"><strong>Tipo:</strong> ${p.tipo} (${p.extensao})</div>`;
-                        if (p.status) content += `<span class="popup-tag">${p.status}</span>`;
-                        layer.bindPopup(content);
+                        var html = `<div class="popup-title">${p.nome || p.id}</div>`;
+                        if (p.sala) html += `<div class="popup-desc"><strong>Local:</strong> ${p.sala}</div>`;
+                        if (p.funcao) html += `<div class="popup-desc"><strong>Função:</strong> ${p.funcao}</div>`;
+                        if (p.vlan) html += `<div class="popup-desc"><strong>Segmentação:</strong> ${p.vlan}</div>`;
+                        if (p.pontos_cat6) html += `<div class="popup-desc"><strong>Cabeamento Cat.6:</strong> ${p.pontos_cat6} pontos</div>`;
+                        if (p.tipo) html += `<div class="popup-desc"><strong>Tipo:</strong> ${p.tipo} (${p.extensao})</div>`;
+                        if (p.status) html += `<span class="popup-tag">${p.status}</span>`;
+                        layer.bindPopup(html);
                     }
                 }).addTo(map);
-
-                overlayMaps["Infraestrutura UFS (CT-09 & CT-12)"] = ufsLayer;
-                L.control.layers(baseMaps, overlayMaps, { collapsed: false }).addTo(map);
+                layerControl.addOverlay(ufsLayer, "Infraestrutura UFS (CT-09 & CT-12)");
             });
 
-        // Carregar Camada 2: Estações de Pesquisa em Sergipe
         fetch('/geoserver/layers/estacoes_pesquisa.geojson')
             .then(res => res.json())
             .then(data => {
-                var estacoesLayer = L.geoJSON(data, {
+                var estLayer = L.geoJSON(data, {
                     pointToLayer: function(feature, latlng) {
-                        return L.circleMarker(latlng, {
-                            radius: 8,
-                            fillColor: "#8b5cf6",
-                            color: "#ffffff",
-                            weight: 2,
-                            opacity: 1,
-                            fillOpacity: 0.85
-                        });
+                        return L.circleMarker(latlng, { radius: 8, fillColor: "#8b5cf6", color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.9 });
                     },
                     onEachFeature: function(feature, layer) {
                         var p = feature.properties;
-                        var content = `<div class="popup-title">${p.codigo}: ${p.nome}</div>`;
-                        content += `<div class="popup-desc"><strong>Município:</strong> ${p.municipio}</div>`;
-                        content += `<div class="popup-desc"><strong>Sensores:</strong> ${p.sensor}</div>`;
-                        content += `<div class="popup-desc"><strong>Transmissão:</strong> ${p.transmissao}</div>`;
-                        content += `<span class="popup-tag" style="background:#6d28d9;">${p.status}</span>`;
-                        layer.bindPopup(content);
+                        var html = `<div class="popup-title">${p.codigo}: ${p.nome}</div>`;
+                        html += `<div class="popup-desc"><strong>Município:</strong> ${p.municipio}</div>`;
+                        html += `<div class="popup-desc"><strong>Sensores:</strong> ${p.sensor}</div>`;
+                        html += `<div class="popup-desc"><strong>Transmissão:</strong> ${p.transmissao}</div>`;
+                        html += `<span class="popup-tag" style="background:#6d28d9;">${p.status}</span>`;
+                        layer.bindPopup(html);
                     }
                 });
-                overlayMaps["Estações GEOSER (Sergipe)"] = estacoesLayer;
+                layerControl.addOverlay(estLayer, "Estações GEOSER (Sergipe)");
             });
+
+        // ================= CENTRAL DE PROCESSAMENTOS (JOBS) =================
+        var jobsData = [
+            {
+                id: "JOB-2026-014",
+                title: "Mosaico Sentinel-2 L2A — Bacia do Rio Sergipe (NDVI + NDWI)",
+                source: "Sentinel-2 L2A (34,6 GB)",
+                algo: "Cálculo de Índices Espectrais (NDVI / NDWI)",
+                node: "WS-CT12-01 (CT-12 Sala 201 | VLAN 40)",
+                user: "pesquisador@geoser.ufs.br",
+                status: "running",
+                progress: 64,
+                elapsed: "00:14:22",
+                logsOpen: false,
+                logs: [
+                    "[10:32:01] Montando volume local NFS 192.168.20.30:/rasters/sentinel2 (LAN 10Gbps)...",
+                    "[10:32:03] GDAL 3.8.4 inicializado | CRS destino: EPSG:4674 (SIRGAS 2000)",
+                    "[10:35:18] Processando banda B04 (Red) e B08 (NIR) em GPU RTX dedicada...",
+                    "[10:41:50] Bloco 16/25 gravado localmente em PostGIS Raster (zero tráfego WAN)"
+                ]
+            },
+            {
+                id: "JOB-2026-015",
+                title: "Classificação Multitemporal Landsat-9 — Serra de Itabaiana",
+                source: "Landsat-9 OLI/TIRS (21,8 GB)",
+                algo: "Classificação Supervisionada (Random Forest)",
+                node: "WS-CT09-01 (CT-09 Sala 101 | VLAN 30)",
+                user: "coord.geoser@ufs.br",
+                status: "running",
+                progress: 31,
+                elapsed: "00:07:45",
+                logsOpen: false,
+                logs: [
+                    "[10:40:10] Carregando 12 cenas Landsat-9 do repositório local CT-09...",
+                    "[10:41:02] Aplicando correção atmosférica DOS1 e máscara de nuvens...",
+                    "[10:44:30] Treinando modelo Random Forest (300 árvores) via scikit-learn..."
+                ]
+            },
+            {
+                id: "JOB-2026-016",
+                title: "Processamento Nuvem de Pontos LiDAR — Estuário Cotinguiba",
+                source: "Nuvem LiDAR UAV (48,2 GB)",
+                algo: "Geração de Modelo Digital de Elevação (MDE)",
+                node: "WS-CT12-02 (CT-12 Sala 201 | VLAN 40)",
+                user: "pesquisador@geoser.ufs.br",
+                status: "queued",
+                progress: 0,
+                elapsed: "Na fila",
+                logsOpen: false,
+                logs: [
+                    "[10:47:05] Job enfileirado. Aguardando liberação de GPU na Workstation WS-CT12-02."
+                ]
+            },
+            {
+                id: "JOB-2026-012",
+                title: "Publicação WMS — Infraestrutura de Redes CT-09 & CT-12 (UFS)",
+                source: "Banco PostGIS (GeoJSON + Topologia)",
+                algo: "Publicação GeoServer WMS 1.3.0 / EPSG:4674",
+                node: "SRV-GEO-01 (CT-09 Sala 101 | VLAN 20)",
+                user: "admin@geoserver.ufs.br",
+                status: "done",
+                progress: 100,
+                elapsed: "00:02:18",
+                logsOpen: false,
+                logs: [
+                    "[09:15:00] Conectando PostgreSQL 16 + PostGIS 3.4 em 192.168.20.20:5432...",
+                    "[09:16:40] Camadas 'ufs_infraestrutura' e 'estacoes_pesquisa' indexadas com GiST.",
+                    "[09:17:18] Endpoint WMS 1.3.0 e GeoJSON publicado via túnel seguro com sucesso!"
+                ]
+            },
+            {
+                id: "JOB-2026-011",
+                title: "Reprojeção Batch Ortofotos Campus São Cristóvão (SIRGAS 2000)",
+                source: "Ortofotos Alta Resolução (38,2 GB)",
+                algo: "Reprojeção Batch SIRGAS 2000 (EPSG:4674)",
+                node: "WS-CT12-04 (CT-12 Sala 201 | VLAN 40)",
+                user: "bolsista.pibic@ufs.br",
+                status: "done",
+                progress: 100,
+                elapsed: "00:19:04",
+                logsOpen: false,
+                logs: [
+                    "[08:20:01] Lendo 24 tiles GeoTIFF do storage local...",
+                    "[08:38:50] Pyramid overviews (gdaladdo 2 4 8 16) construídos.",
+                    "[08:39:05] Finalizado sem erros."
+                ]
+            }
+        ];
+
+        var currentJobFilter = "all";
+        function setJobFilter(filter, btnEl) {
+            currentJobFilter = filter;
+            btnEl.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            renderJobs();
+        }
+
+        function toggleLogs(id) {
+            var job = jobsData.find(j => j.id === id);
+            if (job) { job.logsOpen = !job.logsOpen; renderJobs(); }
+        }
+
+        function togglePauseJob(id) {
+            var job = jobsData.find(j => j.id === id);
+            if (!job) return;
+            if (job.status === 'running') {
+                job.status = 'paused';
+                job.logs.push(`[${new Date().toLocaleTimeString('pt-BR')}] Job pausado manualmente pelo usuário.`);
+            } else if (job.status === 'paused' || job.status === 'queued') {
+                job.status = 'running';
+                if (job.progress === 0) job.progress = 5;
+                job.logs.push(`[${new Date().toLocaleTimeString('pt-BR')}] Execução iniciada/retomada no nó local.`);
+            }
+            renderJobs();
+        }
+
+        function cancelJob(id) {
+            jobsData = jobsData.filter(j => j.id !== id);
+            renderJobs();
+        }
+
+        function renderJobs() {
+            var runningCount = jobsData.filter(j => j.status === 'running').length;
+            var queuedCount = jobsData.filter(j => j.status === 'queued').length;
+            var doneCount = jobsData.filter(j => j.status === 'done').length;
+            document.getElementById('kpi-running').textContent = runningCount;
+            document.getElementById('kpi-queued').textContent = queuedCount;
+            document.getElementById('kpi-done').textContent = doneCount;
+
+            var filtered = jobsData.filter(j => currentJobFilter === 'all' || j.status === currentJobFilter);
+            var container = document.getElementById('jobs-container');
+            if (!filtered.length) {
+                container.innerHTML = '<div class="info-card" style="text-align:center; padding:30px; color:var(--text-muted);">Nenhum processamento encontrado neste filtro.</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map(job => {
+                var badgeClass = job.status === 'running' ? 'badge-running' : job.status === 'done' ? 'badge-done' : job.status === 'paused' ? 'badge-paused' : 'badge-queued';
+                var badgeLabel = job.status === 'running' ? '⚡ Em Execução' : job.status === 'done' ? '✅ Concluído' : job.status === 'paused' ? '⏸️ Pausado' : '⏳ Na Fila';
+                var fillClass = job.status === 'done' ? 'done' : job.status === 'paused' ? 'paused' : '';
+                var toggleLabel = job.status === 'running' ? '⏸️ Pausar' : '▶️ Iniciar / Retomar';
+
+                return `
+                <div class="job-card">
+                    <div class="job-top">
+                        <div>
+                            <span class="job-id">${job.id}</span>
+                            <span class="job-title">${job.title}</span>
+                        </div>
+                        <span class="badge ${badgeClass}">${badgeLabel}</span>
+                    </div>
+                    <div class="job-meta">
+                        <span>🖥️ <strong>Nó:</strong> ${job.node}</span>
+                        <span>🛰️ <strong>Dados:</strong> ${job.source}</span>
+                        <span>🔬 <strong>Pipeline:</strong> ${job.algo}</span>
+                        <span>⏱️ <strong>Tempo:</strong> ${job.elapsed}</span>
+                    </div>
+                    <div class="progress-wrap">
+                        <div class="progress-bar">
+                            <div class="progress-fill ${fillClass}" style="width: ${job.progress}%;"></div>
+                        </div>
+                        <span class="progress-pct">${job.progress}%</span>
+                    </div>
+                    <div class="job-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="toggleLogs('${job.id}')">${job.logsOpen ? '🔼 Ocultar Logs' : '📜 Ver Logs GDAL/PostGIS'}</button>
+                        ${job.status !== 'done' ? `<button class="btn btn-secondary btn-sm" onclick="togglePauseJob('${job.id}')">${toggleLabel}</button>` : ''}
+                        <button class="btn btn-danger btn-sm" onclick="cancelJob('${job.id}')">🗑️ Remover</button>
+                    </div>
+                    <div class="job-logs ${job.logsOpen ? 'open' : ''}">${job.logs.join('\n')}</div>
+                </div>`;
+            }).join('');
+        }
+
+        function openJobModal() { document.getElementById('jobModal').classList.add('open'); }
+        function closeJobModal() { document.getElementById('jobModal').classList.remove('open'); }
+        function createNewJob() {
+            var title = document.getElementById('newJobTitle').value.trim() || "Análise Geoespacial Customizada - GEOSER";
+            var source = document.getElementById('newJobSource').value;
+            var algo = document.getElementById('newJobAlgo').value;
+            var node = document.getElementById('newJobNode').value;
+            var idNum = Math.floor(17 + Math.random() * 80);
+            var newId = "JOB-2026-0" + idNum;
+            jobsData.unshift({
+                id: newId,
+                title: title,
+                source: source,
+                algo: algo,
+                node: node,
+                user: "pesquisador@geoser.ufs.br",
+                status: "running",
+                progress: 8,
+                elapsed: "00:00:04",
+                logsOpen: true,
+                logs: [
+                    `[${new Date().toLocaleTimeString('pt-BR')}] Job ${newId} disparado via portal Zero-Trust.`,
+                    `[${new Date().toLocaleTimeString('pt-BR')}] Alocando recursos em ${node}...`,
+                    `[${new Date().toLocaleTimeString('pt-BR')}] Lendo dados localmente em alta velocidade (LAN 1Gbps/10Gbps)...`
+                ]
+            });
+            document.getElementById('newJobTitle').value = "";
+            closeJobModal();
+            renderJobs();
+        }
+
+        // Progresso vivo dos jobs em execução
+        setInterval(() => {
+            let changed = false;
+            jobsData.forEach(job => {
+                if (job.status === 'running' && job.progress < 100) {
+                    job.progress = Math.min(100, job.progress + Math.floor(Math.random() * 5 + 2));
+                    if (job.progress === 100) {
+                        job.status = 'done';
+                        job.logs.push(`[${new Date().toLocaleTimeString('pt-BR')}] ✅ Processamento concluído e camada salva no repositório CT-09!`);
+                    }
+                    changed = true;
+                }
+            });
+            if (changed) renderJobs();
+        }, 2500);
+
+        // ================= ESTAÇÕES & RECURSOS (TELEMETRIA) =================
+        var serversData = [
+            { id: "SRV-PGW-01", name: "Servidor 1U Bare-Metal (Gateway Pangolin + Gerbil + Traefik)", ip: "192.168.20.10 (VLAN 20 | CT-09 Sala 101)", cpu: 18, ram: 28, net: 12, status: "ONLINE" },
+            { id: "SRV-GEO-01", name: "Servidor 2U Espacial (GeoServer + PostgreSQL 16 + PostGIS 3.4)", ip: "192.168.20.20 (VLAN 20 | CT-09 Sala 101)", cpu: 46, ram: 62, net: 48, status: "ONLINE" }
+        ];
+
+        var workstationsData = [
+            { id: "WS-CT09-01", building: "CT-09", room: "Sala 101 (VLAN 30)", ip: "192.168.30.11", cpu: 72, gpu: 81, task: "Landsat-9 Random Forest", status: "Processando" },
+            { id: "WS-CT09-02", building: "CT-09", room: "Sala 101 (VLAN 30)", ip: "192.168.30.12", cpu: 14, gpu: 8, task: "QGIS 3.34 Desktop (Sessão Ativa)", status: "Ativa" },
+            { id: "WS-CT12-01", building: "CT-12", room: "Sala 201 (VLAN 40)", ip: "192.168.40.11", cpu: 88, gpu: 92, task: "Mosaico Sentinel-2 NDVI", status: "Processando" },
+            { id: "WS-CT12-02", building: "CT-12", room: "Sala 201 (VLAN 40)", ip: "192.168.40.12", cpu: 22, gpu: 15, task: "Aguardando fila LiDAR", status: "Ativa" },
+            { id: "WS-CT12-03", building: "CT-12", room: "Sala 201 (VLAN 40)", ip: "192.168.40.13", cpu: 6, gpu: 2, task: "Livre para acesso Web/Desktop", status: "Disponível" },
+            { id: "WS-CT12-04", building: "CT-12", room: "Sala 201 (VLAN 40)", ip: "192.168.40.14", cpu: 34, gpu: 40, task: "QGIS 3.34 + Script Python GDAL", status: "Ativa" }
+        ];
+
+        var currentNodeFilter = "all";
+        function setNodeFilter(filter, btnEl) {
+            currentNodeFilter = filter;
+            btnEl.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btnEl.classList.add('active');
+            renderNodes();
+        }
+
+        function renderMetric(label, val, color) {
+            return `
+            <div class="metric-row">
+                <div class="metric-label"><span>${label}</span><span>${val}%</span></div>
+                <div class="metric-bar"><div class="metric-fill" style="width:${val}%; background:${color};"></div></div>
+            </div>`;
+        }
+
+        function renderNodes() {
+            document.getElementById('servers-grid').innerHTML = serversData.map(s => `
+                <div class="node-card">
+                    <div class="node-head">
+                        <div>
+                            <span class="job-id">${s.id}</span>
+                            <h3>${s.name}</h3>
+                            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${s.ip}</div>
+                        </div>
+                        <span class="badge badge-done">● ${s.status}</span>
+                    </div>
+                    ${renderMetric("Carga CPU", s.cpu, "#38bdf8")}
+                    ${renderMetric("Uso de Memória RAM ECC", s.ram, "#a78bfa")}
+                    ${renderMetric("Backbone 10 Gbps SFP+", s.net, "#10b981")}
+                </div>
+            `).join('');
+
+            var filteredWs = workstationsData.filter(w => currentNodeFilter === 'all' || w.building === currentNodeFilter);
+            document.getElementById('workstations-grid').innerHTML = filteredWs.map(w => {
+                var badgeClass = w.status === 'Processando' ? 'badge-running' : w.status === 'Ativa' ? 'badge-done' : 'badge-queued';
+                return `
+                <div class="node-card">
+                    <div class="node-head">
+                        <div>
+                            <span class="job-id">${w.id}</span>
+                            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:3px;">${w.building} • ${w.room} • ${w.ip}</div>
+                        </div>
+                        <span class="badge ${badgeClass}">${w.status}</span>
+                    </div>
+                    <p style="font-size:0.8rem; color:#e2e8f0; margin-bottom:10px;"><strong>Atividade:</strong> ${w.task}</p>
+                    ${renderMetric("CPU", w.cpu, "#38bdf8")}
+                    ${renderMetric("GPU Dedicada", w.gpu, "#f59e0b")}
+                </div>`;
+            }).join('');
+        }
+
+        setInterval(() => {
+            serversData.forEach(s => {
+                s.cpu = Math.max(8, Math.min(95, s.cpu + Math.floor(Math.random() * 7 - 3)));
+                s.net = Math.max(5, Math.min(95, s.net + Math.floor(Math.random() * 9 - 4)));
+            });
+            workstationsData.forEach(w => {
+                if (w.status === 'Processando') {
+                    w.cpu = Math.max(45, Math.min(98, w.cpu + Math.floor(Math.random() * 7 - 3)));
+                    w.gpu = Math.max(50, Math.min(99, w.gpu + Math.floor(Math.random() * 7 - 3)));
+                }
+            });
+            renderNodes();
+        }, 3000);
+
+        // ================= INSPECIONAR CATÁLOGO OGC AO VIVO =================
+        function inspectEndpoint(path) {
+            document.getElementById('ogc-viewer-title').textContent = "Resposta Ao Vivo de: " + window.location.origin + path;
+            document.getElementById('ogc-viewer-status').textContent = "Carregando...";
+            fetch(path)
+                .then(res => {
+                    document.getElementById('ogc-viewer-status').textContent = "HTTP " + res.status + " OK";
+                    return res.text();
+                })
+                .then(txt => {
+                    document.getElementById('ogc-viewer-pre').textContent = txt;
+                })
+                .catch(err => {
+                    document.getElementById('ogc-viewer-status').textContent = "Erro";
+                    document.getElementById('ogc-viewer-pre').textContent = err.toString();
+                });
+        }
+
+        // Render inicial
+        renderJobs();
+        renderNodes();
     </script>
 </body>
 </html>

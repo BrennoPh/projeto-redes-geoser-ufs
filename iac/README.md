@@ -13,6 +13,7 @@ Este diretório contém toda a automação Docker Compose para reproduzir integr
 | `pangolin_traefik` | `docker.io/traefik:v3.6` | Proxy reverso TLS 1.3 com plugin **Badger v1.8.0** (interceptação de sessão) | Compartilha rede do `gerbil` |
 | `geoserver_mock` | `nginx:alpine` | Simulador do servidor GeoServer (VLAN 20): WebGIS Leaflet interativo, WMS Capabilities (`XML`) e GeoJSON (`EPSG:4674`) | `8082` (TCP) |
 | `workstation_sala201_ws01` | `./workstation_mock` (Alpine) | Simulação da Workstation 01 da Sala 201 (VLAN 40) com OpenSSH e Python/GDAL CLI | `2222` (TCP) |
+| `workstation_desktop_ws01` | `lscr.io/linuxserver/webtop:alpine-xfce` | **Desktop Gráfico Linux (XFCE)** acessível pelo navegador (Monitor de Processos, Terminal e Gerenciador de Arquivos) | `6080` (TCP) |
 | `pangolin_site_geoser` | `fosrl/pangolin-cli:latest` | Conector de Site (`GEOSER-UFS`) mantendo túnel reverso WireGuard autenticado com o Core | Conector de saída (`--network host`) |
 
 ---
@@ -30,14 +31,15 @@ Este diretório contém toda a automação Docker Compose para reproduzir integr
    chmod +x init_lab.sh test_connectivity.sh
    ./init_lab.sh
    ```
-2. Valide todos os serviços com a bateria automatizada de **7 testes**:
+2. Valide todos os serviços com a bateria automatizada de **8 testes**:
    ```bash
    ./test_connectivity.sh
    ```
 3. Acesse os ambientes no navegador:
    * **Painel Administrativo Pangolin:** `http://localhost:3002`
-   * **WebGIS / GeoServer (Direto):** `http://localhost:8082`
-   * **GeoServer via Túnel Zero-Trust:** `https://geoserver.localhost` *(aceite o aviso de certificado local autoassinado)*
+   * **WebGIS & Central de Processamentos (Direto):** `http://localhost:8082`
+   * **WebGIS & Processamentos via Túnel Zero-Trust:** `https://geoserver.localhost` *(aceite o aviso de certificado local autoassinado)*
+   * **Workstation Gráfica Linux (Desktop XFCE):** `http://localhost:6080` *(ou via túnel: `https://desktop.localhost`)*
    * **Workstation WebSSH via Túnel:** `https://ssh.localhost` *(usuário `pesquisador`, senha `geoser2026`)*
    * **Camada GeoJSON no QGIS:** `http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson`
 
@@ -49,9 +51,10 @@ Caso esteja subindo em um ambiente limpo do zero:
    docker run -dit --name pangolin_site_geoser --restart unless-stopped --network host \
      fosrl/pangolin-cli up site --id <SEU_ID> --secret <SUA_CHAVE> --endpoint http://localhost:3000
    ```
-3. Crie os 2 recursos públicos vinculados ao site `GEOSER-UFS`:
-   * **GeoServer e Camadas Espaciais** (Tipo `HTTP`, Subdomínio `geoserver`, Destino `localhost:8082`)
-   * **Workstation 01 - GEOSER** (Tipo `SSH`, Subdomínio `ssh`, Destino `localhost:2222`, Autenticação Manual)
+3. Crie os recursos públicos vinculados ao site `GEOSER-UFS`:
+   * **GeoServer e Central de Processamentos** (Tipo `HTTP`, Subdomínio `geoserver`, Destino `localhost:8082`)
+   * **Desktop Gráfico Workstation 01** (Tipo `HTTP`, Subdomínio `desktop`, Destino `localhost:6080`)
+   * **Workstation 01 - Terminal SSH** (Tipo `SSH`, Subdomínio `ssh` ou `terminal`, Destino `localhost:2222`, Autenticação Manual)
 
 ---
 
@@ -61,7 +64,11 @@ Para disponibilizar o ambiente de demonstração (**Test Drive**) para gestores 
 
 ### 3.1. Especificação da Instância EC2 Recomendada
 * **AMI:** Ubuntu Server 24.04 LTS
-* **Tipo de Instância:** `t3.small` (x86_64) ou `t4g.small` (ARM64 Graviton2 — 2 vCPUs, 2 GB RAM, 20 GB EBS gp3)
+* **Tipo de Instância:** `t3.small` (x86_64) ou `t4g.small` (ARM64 Graviton2 — 2 vCPUs, 2 GB RAM, 20 GB EBS gp3).
+* **Dica de Memória (Swap 2 GB):** Caso utilize instância `t3.micro` (1 GB RAM) ou `t3.small` com o Desktop Gráfico XFCE (`workstation_desktop_ws01`), recomenda-se ativar 2 GB de swap antes de subir os contêineres:
+  ```bash
+  sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+  ```
 
 ### 3.2. Regras de Firewall (AWS Security Group)
 > [!IMPORTANT]

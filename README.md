@@ -88,7 +88,7 @@ flowchart TB
 │   ├── README.md                              # Guia de implantação Local e AWS EC2 + Homologação
 │   ├── docker-compose.yml                     # Orquestração Core, Gerbil, Traefik, GeoServer, WS
 │   ├── init_lab.sh                            # Script de inicialização automatizada
-│   ├── test_connectivity.sh                   # Bateria de 7 testes automatizados de validação
+│   ├── test_connectivity.sh                   # Bateria de 8 testes automatizados de validação
 │   ├── config/                                # Configurações Pangolin, Traefik v3 (Badger) e Gerbil
 │   ├── geoserver_mock/                        # WebGIS Leaflet interativo, WMS XML e GeoJSON (EPSG:4674)
 │   └── workstation_mock/                      # Container Alpine OpenSSH simulando Workstation Sala 201
@@ -110,7 +110,8 @@ chmod +x init_lab.sh test_connectivity.sh
 ```
 
 * **Painel Administrativo (Pangolin):** `http://localhost:3002` *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
-* **GeoServer & Visualizador WebGIS:** `http://localhost:8082` *(ou via Zero-Trust: `https://geoserver.localhost`)*
+* **GeoServer & Central de Processamentos (WebGIS):** `http://localhost:8082` *(ou via Zero-Trust: `https://geoserver.localhost`)*
+* **Workstation Gráfica Linux (Desktop XFCE):** `http://localhost:6080` *(ou via Zero-Trust: `https://desktop.localhost`)*
 * **Workstation Sala 201 (WebSSH):** `https://ssh.localhost` *(Usuário: `pesquisador` | Senha: `geoser2026`)*
 * **Camada GeoJSON no QGIS:** `http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson`
 

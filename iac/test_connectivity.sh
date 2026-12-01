@@ -20,7 +20,7 @@ test_target() {
     fi
 }
 
-# 1. Teste do Simulador GeoServer WebGIS
+# 1. Teste do Simulador GeoServer WebGIS & Central de Processamentos
 test_target "Serviço GeoServer/WebGIS (HTTP 8082)" "curl -s -f http://localhost:8082 | grep -q 'GeoServer'"
 
 # 2. Teste do Endpoint WMS do GeoServer
@@ -40,6 +40,9 @@ test_target "Endpoint GeoJSON UFS (/geoserver/layers/ufs_infraestrutura.geojson)
 
 # 7. Teste de Proteção Zero-Trust via Traefik + Badger (HTTPS 443)
 test_target "Proteção Zero-Trust no Proxy Reverso (https://geoserver.localhost)" "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: geoserver.localhost' -H 'User-Agent: Mozilla/5.0' -H 'Accept: text/html' https://localhost/ | grep -qE '^(302|401)$'"
+
+# 8. Teste da Workstation Gráfica Linux (Webtop XFCE - HTTP 6080)
+test_target "Workstation Gráfica Desktop XFCE (HTTP 6080)" "curl -s -o /dev/null -w '%{http_code}' http://localhost:6080 | grep -qE '^(200|301|302|401)$'"
 
 echo "======================================================================"
 echo "Testes Concluídos: $PASS_COUNT Aprovados, $FAIL_COUNT Falhas."
