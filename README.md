@@ -58,16 +58,33 @@ flowchart TB
 
 | Entregável | Pasta / Arquivo | Conteúdo Principal |
 | :--- | :--- | :--- |
-| **1. Análise de Requisitos e Viabilidade** | [docs/01-analise-requisitos.md](docs/01-analise-requisitos.md) | Escopo (CT-09 e CT-12), restrições DTI/UFS, estudo CAPEX vs. OPEX (economia > R\$ 600 mil em 2 anos), PoC AWS e matriz de riscos. |
+| **1. Análise de Requisitos e Viabilidade** | [docs/01-analise-requisitos.md](docs/01-analise-requisitos.md) | Escopo (CT-09 e CT-12), restrições DTI/UFS, estudo CAPEX vs. OPEX (economia > R$ 600 mil em 2 anos), PoC AWS e matriz de riscos. |
 | **2. Projeto Lógico** | [docs/02-projeto-logico.md](docs/02-projeto-logico.md) | Arquitetura em 3 camadas, fluxo Zero-Trust, plano Dual-Stack IPv4/IPv6 + 5 VLANs, matriz de 12 ACLs + QoS/Failover e stack Open Source. |
 | **3. Projeto Físico** | [docs/03-projeto-fisico.md](docs/03-projeto-fisico.md) | Plantas baixas CT-09/CT-12 (eletrodutos PVC embutidos, mobiliário), diagramas de ocupação dos Racks 24U, etiquetas e certificação Fluke Cat.6. |
-| **4. BOM e Orçamento Estimado** | [docs/04-bom-orcamento.md](docs/04-bom-orcamento.md) | Planilha comercial completa em 4 blocos (Serviço Core R\$ 24.000 🟢 Baixo, Servidores/Ativos, Cabeamento Edital FEST 011/2025 e Mão de Obra). |
+| **4. BOM e Orçamento Estimado** | [docs/04-bom-orcamento.md](docs/04-bom-orcamento.md) | Planilha comercial completa em 4 blocos (Serviço Core R$ 24.000 🟢 Baixo, Servidores/Ativos, Cabeamento Edital FEST 011/2025 e Mão de Obra). |
 | **5. Governança e Operação (OHUB)** | [docs/05-governanca-operacao-ohub.md](docs/05-governanca-operacao-ohub.md) | Inventário CMDB, SLA/Dependências, matriz de escalação, política de mudanças (FMR), plano de Backup/DRP e auditoria. |
-| **6. Infraestrutura como Código (IaC)** | [iac/README.md](iac/README.md) · [iac/docker-compose.yml](iac/docker-compose.yml) | Stack Docker reproduzível (Pangolin, Gerbil, Traefik+Badger, GeoServer WebGIS, Workstation SSH), guia local + guia AWS EC2 e testes automáticos. |
-| **7. Manual do Catálogo (Wiki Turma 2)** | [landing-page/wiki-manual-catalogo.md](landing-page/wiki-manual-catalogo.md) | Manual executivo comercial (**GeoConnect Pro**) no modelo oficial da disciplina + trecho pronto para a `Home` do Wiki da turma. |
-| **8. Manual do Usuário e Vídeos** | [landing-page/manual-primeiros-passos.md](landing-page/manual-primeiros-passos.md) · [landing-page/roteiro-videos.md](landing-page/roteiro-videos.md) | Passo a passo de uso no navegador/QGIS e roteiros prontos para gravação dos 4 vídeos curtos de treinamento. |
+| **6. Infraestrutura como Código (IaC)** | [iac/README.md](iac/README.md) · [iac/docker-compose.yml](iac/docker-compose.yml) | Stack Docker reproduzível (Pangolin, Gerbil, Traefik+Badger, GeoServer WebGIS, Workstation SSH/XFCE), guia local + guia AWS EC2 e testes automáticos. |
+| **7. Manual do Catálogo (Wiki Turma 2)** | [landing-page/wiki-manual-catalogo.md](landing-page/wiki-manual-catalogo.md) | Manual executivo comercial (**GeoConnect Pro**) no modelo oficial da disciplina para publicação no Wiki da turma. |
+| **8. Manual de Primeiros Passos** | [landing-page/manual-primeiros-passos.md](landing-page/manual-primeiros-passos.md) | Passo a passo de uso no navegador, área de trabalho remota e integração com o QGIS. |
 | **9. Landing Page Web (Deploy Pages)** | [landing-page/index.html](landing-page/index.html) | Página HTML responsiva para gestores e treinamento (benefícios, hardware, primeiros passos interativos, vídeos e Test Drive). |
-| **10. Documentos de Referência** | [docs/referencias/](docs/referencias/) | Edital FEST nº 011/2025, Planta Baixa da Sala de Aula, T1 Análise de Requisitos e Especificação de Entregáveis. |
+| **10. Documentos de Referência** | [docs/referencias/](docs/referencias/) | Edital FEST nº 011/2025, Planta Baixa da Sala de Aula e T1 Análise de Requisitos. |
+
+---
+
+## 🎬 Vídeos de Demonstração e Homologação (AWS)
+
+| Vídeo | Escopo | Link |
+| :---: | :--- | :--- |
+| **01** | **GeoConnect Pro — Visão Geral do Painel e Login Seguro** | [https://youtu.be/o5S-SKN6OCI](https://youtu.be/o5S-SKN6OCI) |
+| **02** | **GeoConnect Pro — Acesso Remoto à Estação de Trabalho pelo Navegador** | [https://youtu.be/foxg9J41FxQ](https://youtu.be/foxg9J41FxQ) |
+| **03** | **GeoConnect Pro — Portal WebGIS, Central de Processamentos e Integração QGIS** | [https://youtu.be/dhfF8drkP1o](https://youtu.be/dhfF8drkP1o) |
+| **04** | **Validação Técnica Zero-Trust e Testes Automatizados na AWS (8/8 Aprovados)** | [https://youtu.be/vep1a06zuEo](https://youtu.be/vep1a06zuEo) |
+
+### ☁️ Ambiente de Demonstração na Nuvem (AWS EC2)
+* **Painel Administrativo:** [http://100.53.118.235.sslip.io:3002](http://100.53.118.235.sslip.io:3002) *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
+* **GeoServer & Central de Processamentos (WebGIS):** [https://geoserver.100.53.118.235.sslip.io](https://geoserver.100.53.118.235.sslip.io)
+* **Desktop Gráfico Linux (XFCE):** [https://desktop.100.53.118.235.sslip.io](https://desktop.100.53.118.235.sslip.io)
+* **Terminal Remoto Workstation (WebSSH):** [https://terminal.100.53.118.235.sslip.io](https://terminal.100.53.118.235.sslip.io) *(Usuário: `pesquisador` | Senha: `geoser2026`)*
 
 ---
 
@@ -86,7 +103,7 @@ flowchart TB
 │   └── referencias/                           # PDFs oficiais (Edital FEST 011/2025, T1, Planta Baixa)
 ├── iac/
 │   ├── README.md                              # Guia de implantação Local e AWS EC2 + Homologação
-│   ├── docker-compose.yml                     # Orquestração Core, Gerbil, Traefik, GeoServer, WS
+│   ├── docker-compose.yml                     # Orquestração Core, Gerbil, Traefik, GeoServer, WS/XFCE
 │   ├── init_lab.sh                            # Script de inicialização automatizada
 │   ├── test_connectivity.sh                   # Bateria de 8 testes automatizados de validação
 │   ├── config/                                # Configurações Pangolin, Traefik v3 (Badger) e Gerbil
@@ -95,8 +112,7 @@ flowchart TB
 └── landing-page/
     ├── index.html                             # Landing page responsiva (pronta para GitHub Pages)
     ├── wiki-manual-catalogo.md                # Conteúdo pronto para o Wiki de Catálogo da Turma 2
-    ├── manual-primeiros-passos.md             # Guia rápido do usuário (Browser + QGIS)
-    └── roteiro-videos.md                      # Roteiros dos 4 screencasts de treinamento
+    └── manual-primeiros-passos.md             # Guia rápido do usuário (Browser + QGIS)
 ```
 
 ---

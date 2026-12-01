@@ -236,8 +236,8 @@
                         <strong>Ative o Duplo Fator (Primeiro Acesso):</strong> No menu de segurança da conta, leia o QR-Code com seu celular (Google Authenticator ou Aegis) para habilitar o código temporário de 6 dígitos.
                     </li>
                     <li>
-                        <strong>Abra sua Estação de Trabalho:</strong> Clique no recurso da sua máquina (ex.: <em>Workstation 01 - Sala 201</em>). Um terminal completo abrirá direto no navegador para executar seus scripts e projetos locais.
-                        <div class="code-box">Ambiente local de teste: https://ssh.localhost | Usuário: pesquisador</div>
+                        <strong>Abra sua Estação de Trabalho:</strong> Clique no recurso da sua máquina (Área de Trabalho Gráfica ou Terminal Remoto). Todo o ambiente abre direto no navegador para executar seus scripts e projetos locais.
+                        <div class="code-box">Demo Nuvem: https://desktop.100.53.118.235.sslip.io | https://terminal.100.53.118.235.sslip.io (Usuário: pesquisador)</div>
                     </li>
                 </ol>
             </div>
@@ -246,11 +246,11 @@
                 <ol class="step-list">
                     <li>
                         <strong>Visualize Mapas Diretamente no Navegador:</strong> Acesse o portal de mapas protegido para navegar nas camadas de satélite, infraestrutura dos prédios e estações de coleta em Sergipe.
-                        <div class="code-box">Portal WebGIS: http://localhost:8082 (ou https://geoserver.localhost)</div>
+                        <div class="code-box">Portal WebGIS (Nuvem): https://geoserver.100.53.118.235.sslip.io (Local: http://localhost:8082)</div>
                     </li>
                     <li>
-                        <strong>Conecte no Software QGIS Desktop:</strong> No QGIS, vá em <em>Camada ➔ Adicionar Camada ➔ Adicionar Camada Vetorial</em>, marque <strong>Protocolo HTTP(S)</strong> e cole o endereço da camada:
-                        <div class="code-box">http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson</div>
+                        <strong>Conecte no Software QGIS Desktop:</strong> No QGIS, vá em <em>Camada ➔ Adicionar Camada ➔ Adicionar Camada Vetorial</em>, marque <strong>Protocolo HTTP(S)</strong> (tipo GeoJSON) e cole o endereço da camada:
+                        <div class="code-box">https://geoserver.100.53.118.235.sslip.io/geoserver/layers/ufs_infraestrutura.geojson</div>
                     </li>
                     <li>
                         <strong>Inspecione a Tabela de Atributos:</strong> Clique com o botão direito sobre a camada carregada no QGIS para consultar os metadados georreferenciados (padrão SIRGAS 2000).
@@ -282,63 +282,58 @@
             </div>
             <div class="grid-2">
                 <div class="video-card">
-                    <!-- Substitua a div .video-placeholder pelo <iframe> do seu YouTube após gravar -->
-                    <div class="video-placeholder">
-                        <span>▶</span>
-                        <strong>Vídeo 01 — Espaço Reservado para Incorporação</strong>
-                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
-                    </div>
+                    <iframe style="aspect-ratio: 16 / 9; width: 100%; border: 0; border-bottom: 1px solid var(--border);" src="https://www.youtube.com/embed/o5S-SKN6OCI" title="01. GeoConnect Pro - Visão Geral do Painel e Login Seguro" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     <div class="video-body">
                         <div>
                             <h3>01. Apresentação e Login Seguro no GeoConnect Pro</h3>
                             <p>Visão geral do painel gerencial, verificação de unidades ativas e acesso protegido por perfil.</p>
                         </div>
-                        <div class="video-meta">⏱️ Duração sugerida: 1m 30s</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                            <span class="video-meta">▶️ Vídeo 01 / 04</span>
+                            <a href="https://youtu.be/o5S-SKN6OCI" target="_blank" style="color: var(--primary); font-size: 0.82rem; font-weight: 600; text-decoration: none;">Assistir no YouTube ↗</a>
+                        </div>
                     </div>
                 </div>
 
                 <div class="video-card">
-                    <div class="video-placeholder">
-                        <span>▶</span>
-                        <strong>Vídeo 02 — Espaço Reservado para Incorporação</strong>
-                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
-                    </div>
+                    <iframe style="aspect-ratio: 16 / 9; width: 100%; border: 0; border-bottom: 1px solid var(--border);" src="https://www.youtube.com/embed/foxg9J41FxQ" title="02. GeoConnect Pro - Acesso Remoto à Estação de Trabalho pelo Navegador" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     <div class="video-body">
                         <div>
                             <h3>02. Operando uma Estação Remota pelo Navegador</h3>
-                            <p>Abertura do console da Workstation do laboratório sem VPN externa e execução de tarefas internas.</p>
+                            <p>Abertura do console da Workstation do laboratório sem cliente externo e execução de tarefas internas.</p>
                         </div>
-                        <div class="video-meta">⏱️ Duração sugerida: 2m 00s</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                            <span class="video-meta">▶️ Vídeo 02 / 04</span>
+                            <a href="https://youtu.be/foxg9J41FxQ" target="_blank" style="color: var(--primary); font-size: 0.82rem; font-weight: 600; text-decoration: none;">Assistir no YouTube ↗</a>
+                        </div>
                     </div>
                 </div>
 
                 <div class="video-card">
-                    <div class="video-placeholder">
-                        <span>▶</span>
-                        <strong>Vídeo 03 — Espaço Reservado para Incorporação</strong>
-                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
-                    </div>
+                    <iframe style="aspect-ratio: 16 / 9; width: 100%; border: 0; border-bottom: 1px solid var(--border);" src="https://www.youtube.com/embed/dhfF8drkP1o" title="03. GeoConnect Pro - Portal WebGIS, Central de Processamentos e Integração QGIS" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     <div class="video-body">
                         <div>
                             <h3>03. Mapas Interativos (WebGIS) e Integração QGIS</h3>
-                            <p>Navegação no mapa de satélite do Campus UFS e importação da camada vetorial no software QGIS.</p>
+                            <p>Navegação no mapa de satélite do Campus UFS, Central de Processamentos e camada vetorial no QGIS.</p>
                         </div>
-                        <div class="video-meta">⏱️ Duração sugerida: 2m 00s</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                            <span class="video-meta">▶️ Vídeo 03 / 04</span>
+                            <a href="https://youtu.be/dhfF8drkP1o" target="_blank" style="color: var(--primary); font-size: 0.82rem; font-weight: 600; text-decoration: none;">Assistir no YouTube ↗</a>
+                        </div>
                     </div>
                 </div>
 
                 <div class="video-card">
-                    <div class="video-placeholder">
-                        <span>▶</span>
-                        <strong>Vídeo 04 — Espaço Reservado para Incorporação</strong>
-                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
-                    </div>
+                    <iframe style="aspect-ratio: 16 / 9; width: 100%; border: 0; border-bottom: 1px solid var(--border);" src="https://www.youtube.com/embed/vep1a06zuEo" title="04. Validação Técnica de Segurança e Testes Automatizados" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     <div class="video-body">
                         <div>
                             <h3>04. Prova de Segurança e Bateria de Validação</h3>
                             <p>Teste de bloqueio em janela anônima sem autenticação e execução automática da checagem do ambiente.</p>
                         </div>
-                        <div class="video-meta">⏱️ Duração sugerida: 1m 30s</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                            <span class="video-meta">▶️ Vídeo 04 / 04</span>
+                            <a href="https://youtu.be/vep1a06zuEo" target="_blank" style="color: var(--primary); font-size: 0.82rem; font-weight: 600; text-decoration: none;">Assistir no YouTube ↗</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -354,12 +349,14 @@
                     <p style="color: var(--text-muted); margin-bottom: 20px;">
                         Experimente o sistema rodando em ambiente isolado de demonstração na nuvem antes da implantação física na sua instituição.
                     </p>
-                    <a href="#primeiros-passos" class="btn btn-primary">Ver Roteiro de Avaliação (3 min)</a>
+                    <a href="https://geoserver.100.53.118.235.sslip.io" target="_blank" class="btn btn-primary">🌐 Abrir WebGIS na Nuvem</a>
                 </div>
                 <div>
-                    <div class="cred-item"><strong>Portal Nuvem:</strong> <span>[INSERIR_LINK_DEMO_AWS]</span></div>
-                    <div class="cred-item"><strong>Usuário:</strong> <span>admin@geoserver.ufs.br</span></div>
-                    <div class="cred-item"><strong>Senha:</strong> <span>@Admin123</span></div>
+                    <div class="cred-item"><strong>Portal Painel:</strong> <a href="http://100.53.118.235.sslip.io:3002" target="_blank" style="color: #fff;">http://100.53.118.235.sslip.io:3002</a></div>
+                    <div class="cred-item"><strong>WebGIS Mapas:</strong> <a href="https://geoserver.100.53.118.235.sslip.io" target="_blank" style="color: #fff;">https://geoserver.100.53.118.235.sslip.io</a></div>
+                    <div class="cred-item"><strong>Desktop Linux:</strong> <a href="https://desktop.100.53.118.235.sslip.io" target="_blank" style="color: #fff;">https://desktop.100.53.118.235.sslip.io</a></div>
+                    <div class="cred-item"><strong>Terminal Web:</strong> <a href="https://terminal.100.53.118.235.sslip.io" target="_blank" style="color: #fff;">https://terminal.100.53.118.235.sslip.io</a></div>
+                    <div class="cred-item"><strong>Usuário Painel:</strong> <span>admin@geoserver.ufs.br / @Admin123</span></div>
                     <div class="cred-item"><strong>Estação Demo:</strong> <span>pesquisador / geoser2026</span></div>
                 </div>
             </div>

@@ -92,8 +92,8 @@ sudo usermod -aG docker $USER
 newgrp docker
 
 # 2. Clonar este repositório
-git clone https://github.com/BrennoPh/projeto-redes-geoser-ufs.git
-cd projeto-redes-geoser-ufs/iac
+git clone https://github.com/DCOMP-UFS/lab-redes-turma2-2026-2-repo-BrennoPh.git
+cd lab-redes-turma2-2026-2-repo-BrennoPh/iac
 
 # 3. Ajustar o domínio/IP público da EC2 em config/pangolin/config.yml
 # Edite gerbil.base_endpoint, app.dashboard_url, domains.domain1.base_domain e server.cors.origins
@@ -111,6 +111,8 @@ nano config/pangolin/config.yml
 ---
 
 ## 4. Roteiro de Homologação (4 Testes de Validação de Produto)
+
+> **Vídeo de Homologação Técnica na AWS:** [Assista à execução completa no YouTube (04/04)](https://youtu.be/vep1a06zuEo)
 
 1. **Bloqueio Zero-Trust (Aba Anônima):** Abrir `https://geoserver.localhost` (ou domínio AWS) em janela anônima sem sessão ativa ➔ o Traefik + Badger deve interceptar e redirecionar (`HTTP 302`) para autenticação do Pangolin.
 2. **Prova do Túnel WireGuard (`Gerbil`):**
