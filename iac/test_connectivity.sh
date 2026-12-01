@@ -39,7 +39,9 @@ test_target "Traefik Reverse Proxy (HTTP 8088)" "curl -s -o /dev/null -w '%{http
 test_target "Endpoint GeoJSON UFS (/geoserver/layers/ufs_infraestrutura.geojson)" "curl -s -f http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson | grep -q 'FeatureCollection'"
 
 # 7. Teste de Proteção Zero-Trust via Traefik + Badger (HTTPS 443)
-test_target "Proteção Zero-Trust no Proxy Reverso (https://geoserver.localhost)" "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: geoserver.localhost' -H 'User-Agent: Mozilla/5.0' -H 'Accept: text/html' https://localhost/ | grep -qE '^(302|401)$'"
+BASE_DOMAIN=$(grep -E '^\s*base_domain:' config/pangolin/config.yml 2>/dev/null | head -n 1 | sed -E 's/.*base_domain:\s*"?([^"]+)"?.*/\1/')
+BASE_DOMAIN=${BASE_DOMAIN:-localhost}
+test_target "Proteção Zero-Trust no Proxy Reverso (https://geoserver.${BASE_DOMAIN})" "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: geoserver.${BASE_DOMAIN}' -H 'User-Agent: Mozilla/5.0' -H 'Accept: text/html' https://localhost/ | grep -qE '^(302|401)$'"
 
 # 8. Teste da Workstation Gráfica Linux (Webtop XFCE - HTTP 6080)
 test_target "Workstation Gráfica Desktop XFCE (HTTP 6080)" "curl -s -o /dev/null -w '%{http_code}' http://localhost:6080 | grep -qE '^(200|301|302|401)$'"

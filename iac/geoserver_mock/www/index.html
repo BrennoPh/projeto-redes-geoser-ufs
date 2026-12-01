@@ -233,10 +233,13 @@
             <aside id="sidebar">
                 <div class="section-title">Navegação Rápida no Campus</div>
                 <div class="btn-group-row">
-                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.9268, -37.1035, 18)">📍 Prédio CT-09</button>
-                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.9255, -37.1022, 18)">📍 Prédio CT-12</button>
+                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.923129, -37.101120, 18)">📍 Prédio CT-09</button>
+                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.922537, -37.103957, 18)">📍 Prédio CT-12</button>
                 </div>
-                <button class="btn btn-secondary btn-sm btn-block" onclick="focusLocation(-10.50, -37.25, 9)">🛰️ Ver Estações em Todo Sergipe</button>
+                <div class="btn-group-row">
+                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.9255, -37.1020, 16)">🏛️ Ver Campus UFS</button>
+                    <button class="btn btn-secondary btn-sm" onclick="focusLocation(-10.50, -37.25, 9)">🛰️ Todo Sergipe</button>
+                </div>
 
                 <div class="section-title">Infraestrutura do Projeto</div>
                 <div class="info-card">
@@ -469,7 +472,7 @@
         }
 
         // ================= MAPA LEAFLET =================
-        var map = L.map('map').setView([-10.9262, -37.1028], 16);
+        var map = L.map('map').setView([-10.9245, -37.1022], 16);
 
         var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
@@ -497,6 +500,22 @@
             .then(data => {
                 var ufsLayer = L.geoJSON(data, {
                     style: function(feature) {
+                        var cat = feature.properties && feature.properties.categoria;
+                        if (cat === 'campus') {
+                            return { color: "#38bdf8", weight: 2.5, fillColor: "#0ea5e9", fillOpacity: 0.06, dashArray: "6,4" };
+                        } else if (cat === 'projeto_ct09') {
+                            return { color: "#ef4444", weight: 2.5, fillColor: "#ef4444", fillOpacity: 0.45 };
+                        } else if (cat === 'projeto_ct12') {
+                            return { color: "#10b981", weight: 2.5, fillColor: "#10b981", fillOpacity: 0.45 };
+                        } else if (cat === 'core_dti') {
+                            return { color: "#3b82f6", weight: 2.5, fillColor: "#3b82f6", fillOpacity: 0.45 };
+                        } else if (cat === 'predio_campus') {
+                            return { color: "#94a3b8", weight: 1.5, fillColor: "#cbd5e1", fillOpacity: 0.22 };
+                        } else if (cat === 'fibra_interpredios') {
+                            return { color: "#f59e0b", weight: 4, opacity: 0.95 };
+                        } else if (cat === 'fibra_core') {
+                            return { color: "#06b6d4", weight: 3.5, dashArray: "6,4", opacity: 0.95 };
+                        }
                         if (feature.geometry.type === "Polygon") {
                             return { color: "#38bdf8", weight: 2, fillOpacity: 0.14, dashArray: "4" };
                         } else if (feature.geometry.type === "LineString") {
@@ -504,8 +523,9 @@
                         }
                     },
                     pointToLayer: function(feature, latlng) {
-                        var color = feature.properties.id === "CT-09" ? "#ef4444" : "#10b981";
-                        return L.circleMarker(latlng, { radius: 10, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.92 });
+                        var id = feature.properties && feature.properties.id;
+                        var color = id === "CT-09" ? "#ef4444" : id === "CT-12" ? "#10b981" : "#3b82f6";
+                        return L.circleMarker(latlng, { radius: 9, fillColor: color, color: "#fff", weight: 2, opacity: 1, fillOpacity: 0.95 });
                     },
                     onEachFeature: function(feature, layer) {
                         var p = feature.properties;
@@ -514,12 +534,17 @@
                         if (p.funcao) html += `<div class="popup-desc"><strong>Função:</strong> ${p.funcao}</div>`;
                         if (p.vlan) html += `<div class="popup-desc"><strong>Segmentação:</strong> ${p.vlan}</div>`;
                         if (p.pontos_cat6) html += `<div class="popup-desc"><strong>Cabeamento Cat.6:</strong> ${p.pontos_cat6} pontos</div>`;
-                        if (p.tipo) html += `<div class="popup-desc"><strong>Tipo:</strong> ${p.tipo} (${p.extensao})</div>`;
+                        if (p.rack) html += `<div class="popup-desc"><strong>Rack:</strong> ${p.rack}</div>`;
+                        if (p.tipo) html += `<div class="popup-desc"><strong>Tipo:</strong> ${p.tipo}${p.extensao ? ' (' + p.extensao + ')' : ''}</div>`;
+                        if (p.municipio) html += `<div class="popup-desc"><strong>Município:</strong> ${p.municipio}</div>`;
                         if (p.status) html += `<span class="popup-tag">${p.status}</span>`;
                         layer.bindPopup(html);
+                        if (p.categoria && p.categoria !== 'campus' && p.categoria !== 'no_critico') {
+                            layer.bindTooltip(p.nome || p.id, { sticky: true });
+                        }
                     }
                 }).addTo(map);
-                layerControl.addOverlay(ufsLayer, "Infraestrutura UFS (CT-09 & CT-12)");
+                layerControl.addOverlay(ufsLayer, "Infraestrutura UFS (Campus & Prédios)");
             });
 
         fetch('/geoserver/layers/estacoes_pesquisa.geojson')
