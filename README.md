@@ -1,76 +1,120 @@
-# Projeto Executivo de Redes - GEOSER / UFS
-## Laboratório de Redes de Computadores (LRC - 2026.2) | Edital FEST 011/2025
+# 🌐 Projeto Executivo de Infraestrutura de Redes — GEOSER / UFS
+### Disciplina: Laboratório de Redes de Computadores (2026.2) | DCOMP / UFS | Edital de Referência: FEST nº 011/2025
 
-Este repositório contém o **Projeto Executivo de Infraestrutura de Redes**, o **Estudo de Viabilidade Técnica e Econômica** e o **Ambiente de Testes / Prova de Conceito (PoC)** desenvolvido para o **Grupo de Pesquisa em Geoprocessamento da UFS (GEOSER)**, aplicando o gateway tunelado Zero-Trust **Pangolin** (`fosrl/pangolin`).
-
----
-
-## 🏛️ Contexto e Escopo do Projeto
-
-* **Instituição:** Universidade Federal de Sergipe (UFS) - Campus São Cristóvão
-* **Beneficiário:** Grupo de Pesquisa GEOSER (Geoprocessamento, Sensoriamento Remoto e SIG)
-* **Topologia Física (2 Prédios / 97 Pontos Cat.6):**
-  * **CT-09 (Sala 101):** Prédio de Engenharia Química / Alimentos. Acomoda o **Rack 24U central**, o servidor físico Bare-Metal do Pangolin Gateway e o servidor de banco de dados espacial **GeoServer & PostGIS** (49 pontos Cat.6).
-  * **CT-12 (Sala 201):** Prédio de Engenharia de Materiais. Acomoda **48 Workstations** de alto desempenho para processamento de imagens de satélite e modelagem ambiental (48 pontos Cat.6).
-  * **Backbone Inter-Prédios:** Enlace de fibra óptica monomodo de 220 metros interligando os switches de distribuição a 10 Gbps.
-* **Segurança e Acesso:** Acesso remoto seguro sem necessidade de abertura de portas no firewall de borda da UFS, utilizando o **Pangolin Gateway** com terminação WireGuard (ChaCha20-Poly1305) e proxy reverso Traefik com TLS 1.3 e autenticação local MFA (TOTP).
+Este repositório é a **única fonte da verdade** (*Single Source of Truth*) do projeto de infraestrutura de redes, segurança Zero-Trust e acesso remoto seguro para o **Grupo de Estudos e Pesquisa em Geoprocessamento da UFS (GEOSER)**, estruturado conforme as metodologias **Top-Down (Oppenheimer)**, **Gerência e Segurança (Stallings)** e as boas práticas da **OHUB**.
 
 ---
 
-## 📂 Estrutura do Repositório
+## 🏛️ Visão Executiva e Escopo
+
+* **Instituição:** Fundação Universidade Federal de Sergipe (UFS) – Campus São Cristóvão
+* **Cliente / Beneficiário:** Grupo de Pesquisa GEOSER (QGIS, ArcGIS Pro, GeoServer, PostGIS, Python/GDAL)
+* **Responsável Técnico:** Brenno Phelipe Silva dos Santos
+* **Topologia Física (2 Edifícios | 97 Pontos de Dados Cat.6):**
+  * **CT-09 (Sala 101):** **49 pontos Cat.6** (`DADOS 901–949`), Rack fechado 24U, **Servidor Bare-Metal 1U Dedicado (Pangolin Gateway)**, **Servidor 2U GeoServer/PostGIS** e estações de pesquisa avançada.
+  * **CT-12 (Sala 201 — 72,63 m²):** **48 pontos Cat.6** (`DADOS 1201–1248`), Rack fechado 24U e **48 estações de trabalho** (47 pesquisadores/alunos + 1 mesa docente + área PCD).
+  * **Backbone Inter-Prédios:** Enlace óptico monomodo de 220 m com agregação LACP de **20 Gbps (2× 10GBASE-LR)** e **15 links de entrada** dedicados por sala.
+* **Problema Resolvido:** Mosaicos de satélite e nuvens LiDAR (15 GB a 80 GB/projeto) não precisam ser baixados para notebooks residenciais; o processamento fica 100% on-premises na LAN 1G/10G enquanto o usuário opera remotamente pelo navegador via túnel criptografado **WireGuard + Traefik TLS 1.3 + MFA/TOTP local**, sem abrir portas externas no firewall da UFS.
+
+---
+
+## 🗺️ Topologia Macro (Arquitetura em Três Camadas + Túnel Zero-Trust)
+
+```mermaid
+flowchart TB
+    Internet(("Pesquisador Remoto\nCasa / Campo\n(HTTPS + MFA TOTP)"))
+
+    subgraph CORE["Camada Core (Perímetro UFS)"]
+        FW["Roteador Core UFS / Firewall de Borda\n(Zero Port Forwarding | UDP 51820 & TCP 443)"]
+    end
+
+    subgraph DIST["Camada de Distribuição (CT-09 - Sala 101)"]
+        SW_L3["Switch Core / Distribuição L3\nSVIs VLAN 10, 20, 30, 40 | ACLs"]
+    end
+
+    subgraph ACESSO_CT09["Camada de Acesso CT-09 (49 Pts Cat.6)"]
+        PGW["Servidor 1U Bare-Metal\nPangolin + Gerbil + Traefik"]
+        GEO["Servidor 2U\nGeoServer + PostGIS"]
+        WS09["Workstations Pesquisa\nVLAN 30"]
+    end
+
+    subgraph ACESSO_CT12["Camada de Acesso CT-12 (48 Pts Cat.6)"]
+        SW_12["Switch Acesso 48p PoE+\n2x 10G SFP+"]
+        WS12["48 Workstations (47 Alunos + 1 Prof)\nVLAN 40"]
+    end
+
+    Internet == "Túnel Criptografado\nWireGuard / TLS 1.3" ==> FW
+    FW <== "Uplink 10Gbps" ==> SW_L3
+    SW_L3 --- PGW
+    SW_L3 --- GEO
+    SW_L3 --- WS09
+    SW_L3 <== "Fibra Monomodo 220m\nLACP 20Gbps" ==> SW_12
+    SW_12 --- WS12
+```
+
+---
+
+## 📦 Índice dos Entregáveis do Projeto
+
+| Entregável | Pasta / Arquivo | Conteúdo Principal |
+| :--- | :--- | :--- |
+| **1. Análise de Requisitos e Viabilidade** | [docs/01-analise-requisitos.md](docs/01-analise-requisitos.md) | Escopo (CT-09 e CT-12), restrições DTI/UFS, estudo CAPEX vs. OPEX (economia > R\$ 600 mil em 2 anos), PoC AWS e matriz de riscos. |
+| **2. Projeto Lógico** | [docs/02-projeto-logico.md](docs/02-projeto-logico.md) | Arquitetura em 3 camadas, fluxo Zero-Trust, plano Dual-Stack IPv4/IPv6 + 5 VLANs, matriz de 12 ACLs + QoS/Failover e stack Open Source. |
+| **3. Projeto Físico** | [docs/03-projeto-fisico.md](docs/03-projeto-fisico.md) | Plantas baixas CT-09/CT-12 (eletrodutos PVC embutidos, mobiliário), diagramas de ocupação dos Racks 24U, etiquetas e certificação Fluke Cat.6. |
+| **4. BOM e Orçamento Estimado** | [docs/04-bom-orcamento.md](docs/04-bom-orcamento.md) | Planilha comercial completa em 4 blocos (Serviço Core R\$ 24.000 🟢 Baixo, Servidores/Ativos, Cabeamento Edital FEST 011/2025 e Mão de Obra). |
+| **5. Governança e Operação (OHUB)** | [docs/05-governanca-operacao-ohub.md](docs/05-governanca-operacao-ohub.md) | Inventário CMDB, SLA/Dependências, matriz de escalação, política de mudanças (FMR), plano de Backup/DRP e auditoria. |
+| **6. Infraestrutura como Código (IaC)** | [iac/README.md](iac/README.md) · [iac/docker-compose.yml](iac/docker-compose.yml) | Stack Docker reproduzível (Pangolin, Gerbil, Traefik+Badger, GeoServer WebGIS, Workstation SSH), guia local + guia AWS EC2 e testes automáticos. |
+| **7. Manual do Catálogo (Wiki Turma 2)** | [landing-page/wiki-manual-catalogo.md](landing-page/wiki-manual-catalogo.md) | Manual executivo comercial (**GeoConnect Pro**) no modelo oficial da disciplina + trecho pronto para a `Home` do Wiki da turma. |
+| **8. Manual do Usuário e Vídeos** | [landing-page/manual-primeiros-passos.md](landing-page/manual-primeiros-passos.md) · [landing-page/roteiro-videos.md](landing-page/roteiro-videos.md) | Passo a passo de uso no navegador/QGIS e roteiros prontos para gravação dos 4 vídeos curtos de treinamento. |
+| **9. Landing Page Web (Deploy Pages)** | [landing-page/index.html](landing-page/index.html) | Página HTML responsiva para gestores e treinamento (benefícios, hardware, primeiros passos interativos, vídeos e Test Drive). |
+| **10. Documentos de Referência** | [docs/referencias/](docs/referencias/) | Edital FEST nº 011/2025, Planta Baixa da Sala de Aula, T1 Análise de Requisitos e Especificação de Entregáveis. |
+
+---
+
+## 📂 Estrutura de Diretórios
 
 ```text
 .
-├── MANUAL_EXECUTIVO.md                         # Manual Executivo comercial da solução (visão gerencial e lista de compras)
-├── PROJETO_EXECUTIVO_REDES_GEOSER_PANGOLIN.md  # Documento técnico completo (Escopo, Viabilidade, Requisitos)
-├── MAPA_LOGICO_E_CONFIGURACAO_TESTES.md        # Mapa lógico L2/L3, endereçamento IP e plano de testes
-├── Projeto-2026-2-EDITAL-SELECAO-PUBLICA-...   # Edital FEST 011/2025 de referência
-├── Termo de Referência de Projeto...          # Planta baixa e memorial descritivo CT-12 (Sala 201)
-├── T1 Análise de requisitos.pdf               # Questionário de requisitos e demandas do GEOSER
-├── README.md                                  # Este arquivo de documentação
-└── lab_testes/                                # Ambiente reproduzível em Docker Compose
-    ├── docker-compose.yml                     # Orquestração do Core, Gerbil, Traefik, Workstation e GeoServer
-    ├── init_lab.sh                            # Script de inicialização automatizada do laboratório
-    ├── test_connectivity.sh                   # Bateria de testes de conectividade e validação
-    ├── config/                                # Configurações do Pangolin, Traefik e Gerbil (WireGuard)
-    ├── geoserver_mock/                        # Mock do GeoServer com visualizador WebGIS interativo e GeoJSON
-    └── workstation_mock/                      # Container Alpine Linux com OpenSSH simulando a Workstation WS-01
+├── README.md                                  # Documentação principal (Única Fonte da Verdade)
+├── .gitignore                                 # Proteção contra versionamento de logs, chaves e DBs
+├── docs/
+│   ├── 01-analise-requisitos.md               # Escopo, Viabilidade CAPEX/OPEX e Requisitos
+│   ├── 02-projeto-logico.md                   # Topologia 3 Camadas, IPv4/IPv6, VLANs, ACLs, Stack
+│   ├── 03-projeto-fisico.md                   # Plantas Baixas, Elevação de Racks 24U e Certificação
+│   ├── 04-bom-orcamento.md                    # Bill of Materials (BOM) e Orçamento Estimado
+│   ├── 05-governanca-operacao-ohub.md         # CMDB, DRP, Gestão de Mudanças e Auditoria (OHUB)
+│   └── referencias/                           # PDFs oficiais (Edital FEST 011/2025, T1, Planta Baixa)
+├── iac/
+│   ├── README.md                              # Guia de implantação Local e AWS EC2 + Homologação
+│   ├── docker-compose.yml                     # Orquestração Core, Gerbil, Traefik, GeoServer, WS
+│   ├── init_lab.sh                            # Script de inicialização automatizada
+│   ├── test_connectivity.sh                   # Bateria de 7 testes automatizados de validação
+│   ├── config/                                # Configurações Pangolin, Traefik v3 (Badger) e Gerbil
+│   ├── geoserver_mock/                        # WebGIS Leaflet interativo, WMS XML e GeoJSON (EPSG:4674)
+│   └── workstation_mock/                      # Container Alpine OpenSSH simulando Workstation Sala 201
+└── landing-page/
+    ├── index.html                             # Landing page responsiva (pronta para GitHub Pages)
+    ├── wiki-manual-catalogo.md                # Conteúdo pronto para o Wiki de Catálogo da Turma 2
+    ├── manual-primeiros-passos.md             # Guia rápido do usuário (Browser + QGIS)
+    └── roteiro-videos.md                      # Roteiros dos 4 screencasts de treinamento
 ```
 
 ---
 
-## 🚀 Como Executar o Laboratório de Testes (PoC)
+## 🚀 Guia Rápido de Implantação (3 Comandos)
 
-### Pré-requisitos
-* Docker Engine 24+ e Docker Compose v2+ instalados.
-
-### 1. Iniciar os Serviços
 ```bash
-cd lab_testes
-docker compose up -d
+cd iac
+chmod +x init_lab.sh test_connectivity.sh
+./init_lab.sh && ./test_connectivity.sh
 ```
 
-### 2. Rodar a Bateria de Testes Automatizada
-```bash
-./test_connectivity.sh
-```
-*Executa 5 testes de verificação de portas, HTTP, WMS, SSH e proxy reverso.*
-
-### 3. Acessar os Serviços
-* **Dashboard do Pangolin:** [http://localhost:3002](http://localhost:3002) *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
-* **GeoServer & Visualizador WebGIS:** [http://localhost:8082](http://localhost:8082) *(ou via proxy: `https://geoserver.localhost`)*
-* **Workstation SSH Web Terminal:** `https://ssh.localhost` *(Usuário: `pesquisador` | Senha: `geoser2026`)*
-* **Acesso SSH Direto:** `ssh -p 2222 pesquisador@localhost`
+* **Painel Administrativo (Pangolin):** `http://localhost:3002` *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
+* **GeoServer & Visualizador WebGIS:** `http://localhost:8082` *(ou via Zero-Trust: `https://geoserver.localhost`)*
+* **Workstation Sala 201 (WebSSH):** `https://ssh.localhost` *(Usuário: `pesquisador` | Senha: `geoser2026`)*
+* **Camada GeoJSON no QGIS:** `http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson`
 
 ---
 
-## 🗺️ Integração com QGIS
-
-O laboratório disponibiliza camadas no formato padrão **GeoJSON (EPSG:4674 - SIRGAS 2000)** prontas para consumo no **QGIS** ou **ArcGIS**:
-* **URL da Camada de Infraestrutura:** `http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson`
-* **Como adicionar no QGIS:** `Camada` ➔ `Adicionar Camada Vetorial` ➔ `Protocolo: HTTPS` ➔ Cole a URL acima.
-
----
-
-## 📜 Licença e Autoria
-Desenvolvido por **Brenno Phelipe Silva dos Santos** para a disciplina de **Laboratório de Redes de Computadores (LRC)** - Universidade Federal de Sergipe (UFS).
+## 📜 Autoria e Licença
+Desenvolvido por **Brenno Phelipe Silva dos Santos** (`brennoph@academico.ufs.br`) para a disciplina de **Laboratório de Redes de Computadores (2026.2)** — Departamento de Computação (DCOMP), **Universidade Federal de Sergipe (UFS)**.

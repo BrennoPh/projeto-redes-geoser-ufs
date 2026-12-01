@@ -20,8 +20,8 @@ test_target() {
     fi
 }
 
-# 1. Teste do Simulador GeoServer
-test_target "Serviço GeoServer/PostGIS (HTTP 8082)" "curl -s -f http://localhost:8082 | grep -q 'GeoServer'"
+# 1. Teste do Simulador GeoServer WebGIS
+test_target "Serviço GeoServer/WebGIS (HTTP 8082)" "curl -s -f http://localhost:8082 | grep -q 'GeoServer'"
 
 # 2. Teste do Endpoint WMS do GeoServer
 test_target "Endpoint WMS do GeoServer (/geoserver/wms)" "curl -s -f http://localhost:8082/geoserver/wms | grep -q 'WMS_Capabilities'"
@@ -32,9 +32,19 @@ test_target "Porta SSH da Workstation GEOSER (TCP 2222)" "nc -z -w 3 localhost 2
 # 4. Teste da Interface Web e API do Pangolin Core
 test_target "Pangolin Dashboard & API (Portas 3002/3001)" "curl -s -f http://localhost:3002 || curl -s -f http://localhost:3001/api/v1/"
 
-# 5. Teste do Proxy Reverso Traefik
-test_target "Traefik Reverse Proxy (HTTP 8088)" "curl -s -o /dev/null -w '%{http_code}' http://localhost:8088"
+# 5. Teste do Proxy Reverso Traefik (HTTP 8088)
+test_target "Traefik Reverse Proxy (HTTP 8088)" "curl -s -o /dev/null -w '%{http_code}' http://localhost:8088 | grep -qE '^(200|301|302|404)$'"
+
+# 6. Teste do Endpoint GeoJSON (Camada EPSG:4674 para QGIS)
+test_target "Endpoint GeoJSON UFS (/geoserver/layers/ufs_infraestrutura.geojson)" "curl -s -f http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson | grep -q 'FeatureCollection'"
+
+# 7. Teste de Proteção Zero-Trust via Traefik + Badger (HTTPS 443)
+test_target "Proteção Zero-Trust no Proxy Reverso (https://geoserver.localhost)" "curl -sk -o /dev/null -w '%{http_code}' -H 'Host: geoserver.localhost' -H 'User-Agent: Mozilla/5.0' -H 'Accept: text/html' https://localhost/ | grep -qE '^(302|401)$'"
 
 echo "======================================================================"
 echo "Testes Concluídos: $PASS_COUNT Aprovados, $FAIL_COUNT Falhas."
 echo "======================================================================"
+
+if [ "$FAIL_COUNT" -ne 0 ]; then
+    exit 1
+fi

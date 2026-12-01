@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoConnect Pro — Acesso Remoto Corporativo e Soberania de Dados</title>
+    <style>
+        :root {
+            --bg-dark: #0b1120;
+            --bg-card: #131c31;
+            --bg-card-alt: #1a2540;
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --accent: #10b981;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #24324d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.65; }
+        .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+        /* Navbar */
+        nav { position: sticky; top: 0; z-index: 100; background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; height: 68px; }
+        .brand { font-size: 1.25rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .brand span { color: var(--primary); }
+        .nav-links { display: flex; gap: 24px; list-style: none; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.92rem; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--primary); }
+
+        /* Hero */
+        .hero { padding: 84px 0 64px; text-align: center; background: radial-gradient(circle at top center, rgba(14, 165, 233, 0.14), transparent 65%); border-bottom: 1px solid var(--border); }
+        .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 0.82rem; font-weight: 600; margin-bottom: 20px; }
+        .hero h1 { font-size: 2.75rem; font-weight: 800; line-height: 1.18; max-width: 820px; margin: 0 auto 20px; letter-spacing: -0.02em; }
+        .hero h1 span { color: var(--primary); }
+        .hero p { font-size: 1.12rem; color: var(--text-muted); max-width: 720px; margin: 0 auto 34px; }
+        .hero-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-outline { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* Sections */
+        section { padding: 68px 0; border-bottom: 1px solid var(--border); }
+        .section-head { text-align: center; margin-bottom: 44px; }
+        .section-head h2 { font-size: 1.95rem; font-weight: 700; margin-bottom: 10px; }
+        .section-head p { color: var(--text-muted); max-width: 650px; margin: 0 auto; }
+
+        /* Cards Grid */
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 26px; transition: border-color 0.2s; }
+        .card:hover { border-color: rgba(14, 165, 233, 0.5); }
+        .card-icon { font-size: 1.7rem; margin-bottom: 12px; }
+        .card h3 { font-size: 1.12rem; margin-bottom: 10px; color: #fff; }
+        .card p { font-size: 0.92rem; color: var(--text-muted); }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.92rem; }
+        th, td { padding: 15px 18px; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg-card-alt); color: var(--primary); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        tr:last-child td { border-bottom: none; }
+        .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+        .pill-green { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .pill-blue { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+        .callout { margin-top: 22px; background: rgba(14, 165, 233, 0.08); border-left: 4px solid var(--primary); padding: 16px 20px; border-radius: 0 8px 8px 0; font-size: 0.94rem; }
+
+        /* Tabs for Primeiros Passos */
+        .tabs-nav { display: flex; justify-content: center; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
+        .tab-btn { padding: 10px 20px; border-radius: 8px; background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .tab-panel { display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 30px; max-width: 860px; margin: 0 auto; }
+        .tab-panel.active { display: block; }
+        .step-list { list-style: none; counter-reset: step; }
+        .step-list li { counter-increment: step; position: relative; padding-left: 44px; margin-bottom: 20px; }
+        .step-list li:last-child { margin-bottom: 0; }
+        .step-list li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+        .code-box { margin-top: 8px; background: #070b14; border: 1px solid var(--border); padding: 10px 14px; border-radius: 6px; font-family: monospace; font-size: 0.86rem; color: #38bdf8; overflow-x: auto; }
+
+        /* Videos */
+        .video-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+        .video-placeholder { aspect-ratio: 16 / 9; background: #070b14; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; border-bottom: 1px solid var(--border); color: var(--text-muted); font-size: 0.88rem; }
+        .video-placeholder span { font-size: 2.2rem; margin-bottom: 8px; color: var(--primary); }
+        .video-body { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .video-body h3 { font-size: 1.05rem; margin-bottom: 8px; }
+        .video-body p { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; }
+        .video-meta { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+
+        /* Test Drive Box */
+        .demo-box { background: linear-gradient(135deg, #131c31 0%, #0f2942 100%); border: 1px solid rgba(14, 165, 233, 0.4); border-radius: 14px; padding: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; align-items: center; }
+        .cred-item { background: rgba(7, 11, 20, 0.7); border: 1px solid var(--border); padding: 12px 16px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9rem; }
+        .cred-item strong { color: var(--primary); display: inline-block; width: 110px; }
+
+        /* Footer */
+        footer { padding: 36px 0; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
+
+        @media (max-width: 700px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="container nav-inner">
+            <a href="#" class="brand">🌐 GeoConnect <span>Pro</span></a>
+            <ul class="nav-links">
+                <li><a href="#beneficios">Benefícios</a></li>
+                <li><a href="#requisitos">Hardware</a></li>
+                <li><a href="#primeiros-passos">Primeiros Passos</a></li>
+                <li><a href="#videos">Vídeos</a></li>
+                <li><a href="#test-drive">Test Drive</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <div class="badge">🟢 Implantação Local • Investimento Baixo em Hardware (até R$ 50.000)</div>
+            <h1>Acesso Remoto Corporativo com <span>Soberania Local</span> e Alta Velocidade</h1>
+            <p>
+                Permita que sua equipe opere estações de trabalho potentes e sistemas de mapas internos a partir de qualquer lugar, diretamente pelo navegador, mantendo 100% dos arquivos estratégicos dentro da infraestrutura da sua organização.
+            </p>
+            <div class="hero-actions">
+                <a href="#test-drive" class="btn btn-primary">🚀 Acessar Demonstração (Test Drive)</a>
+                <a href="#primeiros-passos" class="btn btn-outline">📘 Manual de Primeiros Passos</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="beneficios">
+        <div class="container">
+            <div class="section-head">
+                <h2>Por que escolher o GeoConnect Pro?</h2>
+                <p>Projetado para laboratórios de pesquisa, engenharia e empresas que lidam com grandes volumes de dados e exigem segurança máxima sem mensalidades em nuvem.</p>
+            </div>
+            <div class="grid-4">
+                <div class="card">
+                    <div class="card-icon">🏛️</div>
+                    <h3>Soberania dos Dados</h3>
+                    <p>Todos os arquivos de projetos, imagens de satélite, bancos espaciais e registros de auditoria ficam armazenados exclusivamente dentro da sua sede.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">⚡</div>
+                    <h3>Zero Downloads Pesados</h3>
+                    <p>Em vez de transferir dezenas de gigabytes pela internet residencial, o colaborador opera a máquina do laboratório em tempo real pelo navegador.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🛡️</div>
+                    <h3>Perímetro Invisível</h3>
+                    <p>Nenhuma porta sensível da empresa fica exposta na internet pública. Todo acesso passa por validação individual e duplo fator no celular.</p>
+                </div>
+                <div class="card">
+                    <div class="card-icon">🔄</div>
+                    <h3>Trabalho Ininterrupto</h3>
+                    <p>Se a internet de casa ou do campo cair, seus cálculos e renderizações continuam rodando no equipamento local até você reconectar.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="requisitos">
+        <div class="container">
+            <div class="section-head">
+                <h2>Requisitos Mínimos de Hardware (Lista de Compras)</h2>
+                <p>Estrutura física local necessária para nossa equipe realizar a instalação chave na mão com alto desempenho e disponibilidade.</p>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Equipamento</th>
+                            <th>Especificação Mínima Recomendada</th>
+                            <th>Status</th>
+                            <th>Finalidade na Solução</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Servidor Local Dedicado</strong></td>
+                            <td>Processador 8 núcleos corporativo, 32 GB RAM ECC, 2x SSD 480 GB em espelhamento, 2 portas Gigabit/10G.</td>
+                            <td><span class="pill pill-blue">Obrigatório</span></td>
+                            <td>Hospeda o portal de controle, validação de usuários, proteção de acessos e histórico de auditoria.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Nobreak Senoidal Online</strong></td>
+                            <td>Potência de 3.000 VA (Rack 2U ou Torre) com autonomia mínima de 30 minutos e proteção contra surtos.</td>
+                            <td><span class="pill pill-green">Recomendado</span></td>
+                            <td>Protege o servidor contra quedas de energia e evita interrupção das sessões remotas em andamento.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Roteador Corporativo + Internet</strong></td>
+                            <td>Roteador de borda conectado ao link banda larga existente (dispensa IP fixo ou abertura de portas).</td>
+                            <td><span class="pill pill-blue">Obrigatório</span></td>
+                            <td>Recebe os usuários remotos e encaminha a comunicação criptografada ao servidor central.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Switch de Rede Gigabit</strong></td>
+                            <td>Switch corporativo de 24 ou 48 portas Gigabit Ethernet (aproveita-se a rede já instalada, se houver).</td>
+                            <td><span class="pill pill-blue">Obrigatório</span></td>
+                            <td>Interliga o servidor central aos computadores e servidores internos com velocidade máxima.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="callout">
+                <strong>Resumo para o Setor de Compras:</strong> Caso a organização já possua rede cabeada e link de internet ativos, o único investimento para implantar a solução central é <strong>1 Servidor Dedicado</strong> e <strong>1 Nobreak</strong> (estimativa total de <strong>R$ 24.000,00</strong> — faixa de investimento <strong>🟢 Baixo</strong>).
+            </div>
+        </div>
+    </section>
+
+    <section id="primeiros-passos">
+        <div class="container">
+            <div class="section-head">
+                <h2>Manual de Primeiros Passos</h2>
+                <p>Selecione o seu perfil abaixo para conferir o guia rápido de utilização do sistema.</p>
+            </div>
+
+            <div class="tabs-nav">
+                <button class="tab-btn active" onclick="openTab(event, 'tab-pesquisador')">👩‍💻 Pesquisador / Aluno</button>
+                <button class="tab-btn" onclick="openTab(event, 'tab-qgis')">🗺️ Integração Mapas / QGIS</button>
+                <button class="tab-btn" onclick="openTab(event, 'tab-gestor')">📊 Gestor / Auditoria</button>
+            </div>
+
+            <div id="tab-pesquisador" class="tab-panel active">
+                <ol class="step-list">
+                    <li>
+                        <strong>Acesse o Portal Seguro no Navegador:</strong> Abra Chrome, Firefox ou Edge em qualquer computador e entre no endereço da sua instituição.
+                    </li>
+                    <li>
+                        <strong>Ative o Duplo Fator (Primeiro Acesso):</strong> No menu de segurança da conta, leia o QR-Code com seu celular (Google Authenticator ou Aegis) para habilitar o código temporário de 6 dígitos.
+                    </li>
+                    <li>
+                        <strong>Abra sua Estação de Trabalho:</strong> Clique no recurso da sua máquina (ex.: <em>Workstation 01 - Sala 201</em>). Um terminal completo abrirá direto no navegador para executar seus scripts e projetos locais.
+                        <div class="code-box">Ambiente local de teste: https://ssh.localhost | Usuário: pesquisador</div>
+                    </li>
+                </ol>
+            </div>
+
+            <div id="tab-qgis" class="tab-panel">
+                <ol class="step-list">
+                    <li>
+                        <strong>Visualize Mapas Diretamente no Navegador:</strong> Acesse o portal de mapas protegido para navegar nas camadas de satélite, infraestrutura dos prédios e estações de coleta em Sergipe.
+                        <div class="code-box">Portal WebGIS: http://localhost:8082 (ou https://geoserver.localhost)</div>
+                    </li>
+                    <li>
+                        <strong>Conecte no Software QGIS Desktop:</strong> No QGIS, vá em <em>Camada ➔ Adicionar Camada ➔ Adicionar Camada Vetorial</em>, marque <strong>Protocolo HTTP(S)</strong> e cole o endereço da camada:
+                        <div class="code-box">http://localhost:8082/geoserver/layers/ufs_infraestrutura.geojson</div>
+                    </li>
+                    <li>
+                        <strong>Inspecione a Tabela de Atributos:</strong> Clique com o botão direito sobre a camada carregada no QGIS para consultar os metadados georreferenciados (padrão SIRGAS 2000).
+                    </li>
+                </ol>
+            </div>
+
+            <div id="tab-gestor" class="tab-panel">
+                <ol class="step-list">
+                    <li>
+                        <strong>Visibilidade em Tempo Real:</strong> Ao entrar no painel administrativo, confira o status online de todas as unidades e prédios conectados ao gateway central.
+                    </li>
+                    <li>
+                        <strong>Controle por Perfil de Usuário:</strong> Defina exatamente quais pesquisadores têm acesso às estações avançadas, quais alunos acessam as bancadas de aula e isole os equipamentos críticos.
+                    </li>
+                    <li>
+                        <strong>Relatórios de Auditoria:</strong> Consulte os registros completos de quem acessou cada estação ou portal de dados, com data, horário e endereço de origem.
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <section id="videos">
+        <div class="container">
+            <div class="section-head">
+                <h2>Vídeos de Treinamento Rápido</h2>
+                <p>Tutoriais em vídeo demonstrando o uso real do sistema na rotina da empresa e do laboratório.</p>
+            </div>
+            <div class="grid-2">
+                <div class="video-card">
+                    <!-- Substitua a div .video-placeholder pelo <iframe> do seu YouTube após gravar -->
+                    <div class="video-placeholder">
+                        <span>▶</span>
+                        <strong>Vídeo 01 — Espaço Reservado para Incorporação</strong>
+                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
+                    </div>
+                    <div class="video-body">
+                        <div>
+                            <h3>01. Apresentação e Login Seguro no GeoConnect Pro</h3>
+                            <p>Visão geral do painel gerencial, verificação de unidades ativas e acesso protegido por perfil.</p>
+                        </div>
+                        <div class="video-meta">⏱️ Duração sugerida: 1m 30s</div>
+                    </div>
+                </div>
+
+                <div class="video-card">
+                    <div class="video-placeholder">
+                        <span>▶</span>
+                        <strong>Vídeo 02 — Espaço Reservado para Incorporação</strong>
+                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
+                    </div>
+                    <div class="video-body">
+                        <div>
+                            <h3>02. Operando uma Estação Remota pelo Navegador</h3>
+                            <p>Abertura do console da Workstation do laboratório sem VPN externa e execução de tarefas internas.</p>
+                        </div>
+                        <div class="video-meta">⏱️ Duração sugerida: 2m 00s</div>
+                    </div>
+                </div>
+
+                <div class="video-card">
+                    <div class="video-placeholder">
+                        <span>▶</span>
+                        <strong>Vídeo 03 — Espaço Reservado para Incorporação</strong>
+                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
+                    </div>
+                    <div class="video-body">
+                        <div>
+                            <h3>03. Mapas Interativos (WebGIS) e Integração QGIS</h3>
+                            <p>Navegação no mapa de satélite do Campus UFS e importação da camada vetorial no software QGIS.</p>
+                        </div>
+                        <div class="video-meta">⏱️ Duração sugerida: 2m 00s</div>
+                    </div>
+                </div>
+
+                <div class="video-card">
+                    <div class="video-placeholder">
+                        <span>▶</span>
+                        <strong>Vídeo 04 — Espaço Reservado para Incorporação</strong>
+                        <p>Cole aqui o código &lt;iframe&gt; do YouTube (Não listado) após gravar conforme roteiro-videos.md</p>
+                    </div>
+                    <div class="video-body">
+                        <div>
+                            <h3>04. Prova de Segurança e Bateria de Validação</h3>
+                            <p>Teste de bloqueio em janela anônima sem autenticação e execução automática da checagem do ambiente.</p>
+                        </div>
+                        <div class="video-meta">⏱️ Duração sugerida: 1m 30s</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="test-drive">
+        <div class="container">
+            <div class="demo-box">
+                <div>
+                    <div class="badge">☁️ Ambiente de Demonstração na Nuvem</div>
+                    <h2 style="margin-bottom: 12px;">Faça o Test Drive Agora</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">
+                        Experimente o sistema rodando em ambiente isolado de demonstração na nuvem antes da implantação física na sua instituição.
+                    </p>
+                    <a href="#primeiros-passos" class="btn btn-primary">Ver Roteiro de Avaliação (3 min)</a>
+                </div>
+                <div>
+                    <div class="cred-item"><strong>Portal Nuvem:</strong> <span>[INSERIR_LINK_DEMO_AWS]</span></div>
+                    <div class="cred-item"><strong>Usuário:</strong> <span>admin@geoserver.ufs.br</span></div>
+                    <div class="cred-item"><strong>Senha:</strong> <span>@Admin123</span></div>
+                    <div class="cred-item"><strong>Estação Demo:</strong> <span>pesquisador / geoser2026</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p><strong>GeoConnect Pro</strong> • Projeto de Redes de Computadores (DCOMP / UFS — 2026.2)</p>
+            <p style="margin-top: 4px;">Desenvolvido por <strong>Brenno Phelipe Silva dos Santos</strong></p>
+        </div>
+    </footer>
+
+    <script>
+        function openTab(evt, tabId) {
+            var panels = document.getElementsByClassName("tab-panel");
+            for (var i = 0; i < panels.length; i++) {
+                panels[i].classList.remove("active");
+            }
+            var buttons = document.getElementsByClassName("tab-btn");
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active");
+            }
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+
+</body>
+</html>
