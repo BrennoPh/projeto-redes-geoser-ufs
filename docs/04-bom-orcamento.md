@@ -10,7 +10,7 @@ Este levantamento consolida todos os componentes ativos, passivos, servidores f�
 
 ## 1. BLOCO A — SOLUÇÃO CORE DE ACESSO REMOTO SEGURO (SERVIÇO PROPOSTO)
 
-Investimento direto necessário para implantar o serviço **GeoConnect Pro (Gateway Zero-Trust Pangolin)** em servidor físico dedicado na infraestrutura do cliente:
+Investimento direto necessário para implantar o serviço **ConnectGeo (Gateway Zero-Trust Pangolin)** em servidor físico dedicado na infraestrutura do cliente:
 
 | Item | Descrição Técnica | Qtd | Valor Unitário Estimado (R$) | Valor Total Estimado (R$) |
 | :---: | :--- | :---: | :---: | :---: |

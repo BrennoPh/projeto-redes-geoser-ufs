@@ -64,10 +64,12 @@ flowchart TB
 | **4. BOM e Orçamento Estimado** | [docs/04-bom-orcamento.md](docs/04-bom-orcamento.md) | Planilha comercial completa em 4 blocos (Serviço Core R$ 24.000 🟢 Baixo, Servidores/Ativos, Cabeamento Edital FEST 011/2025 e Mão de Obra). |
 | **5. Governança e Operação (OHUB)** | [docs/05-governanca-operacao-ohub.md](docs/05-governanca-operacao-ohub.md) | Inventário CMDB, SLA/Dependências, matriz de escalação, política de mudanças (FMR), plano de Backup/DRP e auditoria. |
 | **6. Infraestrutura como Código (IaC)** | [iac/README.md](iac/README.md) · [iac/docker-compose.yml](iac/docker-compose.yml) | Stack Docker reproduzível (Pangolin, Gerbil, Traefik+Badger, GeoServer WebGIS, Workstation SSH/XFCE), guia local + guia AWS EC2 e testes automáticos. |
-| **7. Manual do Catálogo (Wiki Turma 2)** | [landing-page/wiki-manual-catalogo.md](landing-page/wiki-manual-catalogo.md) | Manual executivo comercial (**GeoConnect Pro**) no modelo oficial da disciplina para publicação no Wiki da turma. |
+| **7. Manual do Catálogo (Wiki Turma 2)** | [landing-page/wiki-manual-catalogo.md](landing-page/wiki-manual-catalogo.md) | Manual executivo comercial (**ConnectGeo**) no modelo oficial da disciplina para publicação no Wiki da turma. |
 | **8. Manual de Primeiros Passos** | [landing-page/manual-primeiros-passos.md](landing-page/manual-primeiros-passos.md) | Passo a passo de uso no navegador, área de trabalho remota e integração com o QGIS. |
 | **9. Landing Page Web (Deploy Pages)** | [landing-page/index.html](landing-page/index.html) | Página HTML responsiva para gestores e treinamento (benefícios, hardware, primeiros passos interativos, vídeos e Test Drive). |
-| **10. Documentos de Referência** | [docs/referencias/](docs/referencias/) | Edital FEST nº 011/2025, Planta Baixa da Sala de Aula e T1 Análise de Requisitos. |
+| **10. Plantas Baixas (Omada Design Hub)** | [docs/plantas/README.md](docs/plantas/README.md) | Plantas arquitetônicas e de rede em escala real de CT-09 e CT-12 (`PNG`, `PDF`, `DXF` CAD) com racks, servidores, periféricos e guia de importação no Omada Hub. |
+| **11. Cabeamento Estruturado (Packet Tracer)** | [packet-tracer/README.md](packet-tracer/README.md) · [configs/](packet-tracer/configs/) | Projeto físico/lógico Cisco Packet Tracer, mapeamento porta a porta (`901–949` / `1201–1249`) e scripts Cisco IOS CLI completos (`RTR-BORDA`, `SW-CORE`, `SW-ACC`). |
+| **12. Documentos de Referência** | [docs/referencias/](docs/referencias/) | Edital FEST nº 011/2025, Planta Baixa da Sala de Aula e T1 Análise de Requisitos. |
 
 ---
 
@@ -75,9 +77,9 @@ flowchart TB
 
 | Vídeo | Escopo | Link |
 | :---: | :--- | :--- |
-| **01** | **GeoConnect Pro — Visão Geral do Painel e Login Seguro** | [https://youtu.be/o5S-SKN6OCI](https://youtu.be/o5S-SKN6OCI) |
-| **02** | **GeoConnect Pro — Acesso Remoto à Estação de Trabalho pelo Navegador** | [https://youtu.be/foxg9J41FxQ](https://youtu.be/foxg9J41FxQ) |
-| **03** | **GeoConnect Pro — Portal WebGIS, Central de Processamentos e Integração QGIS** | [https://youtu.be/dhfF8drkP1o](https://youtu.be/dhfF8drkP1o) |
+| **01** | **ConnectGeo — Visão Geral do Painel e Login Seguro** | [https://youtu.be/o5S-SKN6OCI](https://youtu.be/o5S-SKN6OCI) |
+| **02** | **ConnectGeo — Acesso Remoto à Estação de Trabalho pelo Navegador** | [https://youtu.be/foxg9J41FxQ](https://youtu.be/foxg9J41FxQ) |
+| **03** | **ConnectGeo — Portal WebGIS, Central de Processamentos e Integração QGIS** | [https://youtu.be/dhfF8drkP1o](https://youtu.be/dhfF8drkP1o) |
 | **04** | **Validação Técnica Zero-Trust e Testes Automatizados na AWS (8/8 Aprovados)** | [https://youtu.be/vep1a06zuEo](https://youtu.be/vep1a06zuEo) |
 
 ### ☁️ Ambiente de Demonstração na Nuvem (AWS EC2)
@@ -100,7 +102,11 @@ flowchart TB
 │   ├── 03-projeto-fisico.md                   # Plantas Baixas, Elevação de Racks 24U e Certificação
 │   ├── 04-bom-orcamento.md                    # Bill of Materials (BOM) e Orçamento Estimado
 │   ├── 05-governanca-operacao-ohub.md         # CMDB, DRP, Gestão de Mudanças e Auditoria (OHUB)
+│   ├── plantas/                               # Plantas CT-09/CT-12 (PNG/PDF/DXF) p/ Omada Design Hub
 │   └── referencias/                           # PDFs oficiais (Edital FEST 011/2025, T1, Planta Baixa)
+├── packet-tracer/
+│   ├── README.md                              # Topologia, Patch Panels e guia físico Packet Tracer
+│   └── configs/                               # Scripts Cisco IOS (.cfg) para RTR-BORDA, Core e Acesso
 ├── iac/
 │   ├── README.md                              # Guia de implantação Local e AWS EC2 + Homologação
 │   ├── docker-compose.yml                     # Orquestração Core, Gerbil, Traefik, GeoServer, WS/XFCE

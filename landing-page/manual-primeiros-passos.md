@@ -1,4 +1,4 @@
-# 🧭 Manual de Primeiros Passos do Usuário — GeoConnect Pro (GEOSER / UFS)
+# 🧭 Manual de Primeiros Passos do Usuário — ConnectGeo (GEOSER / UFS)
 
 Bem-vindo(a) ao guia rápido de utilização do ambiente de acesso remoto e dados espaciais dos laboratórios do **GEOSER (Salas CT-09 e CT-12)**. Este manual explica como pesquisar, processar dados e consultar mapas pelo navegador, seja dentro do campus, em casa ou durante coletas de campo.
 
