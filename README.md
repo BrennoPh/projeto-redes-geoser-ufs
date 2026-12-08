@@ -59,9 +59,9 @@ flowchart TB
 | Entregável | Pasta / Arquivo | Conteúdo Principal |
 | :--- | :--- | :--- |
 | **1. Análise de Requisitos e Viabilidade** | [docs/01-analise-requisitos.md](docs/01-analise-requisitos.md) | Escopo (CT-09 e CT-12), restrições DTI/UFS, estudo CAPEX vs. OPEX (economia > R$ 600 mil em 2 anos), PoC AWS e matriz de riscos. |
-| **2. Projeto Lógico** | [docs/02-projeto-logico.md](docs/02-projeto-logico.md) | Arquitetura em 3 camadas, fluxo Zero-Trust, plano Dual-Stack IPv4/IPv6 + 5 VLANs, matriz de 12 ACLs + QoS/Failover e stack Open Source. |
-| **3. Projeto Físico** | [docs/03-projeto-fisico.md](docs/03-projeto-fisico.md) | Plantas baixas CT-09/CT-12 (eletrodutos PVC embutidos, mobiliário), diagramas de ocupação dos Racks 24U, etiquetas e certificação Fluke Cat.6. |
-| **4. BOM e Orçamento Estimado** | [docs/04-bom-orcamento.md](docs/04-bom-orcamento.md) | Planilha comercial completa em 4 blocos (Serviço Core R$ 24.000 🟢 Baixo, Servidores/Ativos, Cabeamento Edital FEST 011/2025 e Mão de Obra). |
+| **2. Projeto Lógico** | [docs/02-projeto-logico.md](docs/02-projeto-logico.md) · [diagramas/](docs/diagramas/) | Arquitetura em 3 camadas, fluxo Zero-Trust (imagens `.png`), plano Dual-Stack IPv4/IPv6 + 5 VLANs, 12 ACLs + QoS e stack Open Source. |
+| **3. Projeto Físico** | [docs/03-projeto-fisico.md](docs/03-projeto-fisico.md) · [LabProjeto.pdf](docs/LabProjeto.pdf) | Relatório PDF Omada Design Hub, plantas baixas CT-09/CT-12, elevação dos Racks 24U (`.png`), etiquetas e certificação Fluke Cat.6. |
+| **4. BOM e Orçamento Estimado** | [docs/04-bom-orcamento.md](docs/04-bom-orcamento.md) · [LabProjeto.xlsx](docs/LabProjeto.xlsx) · [BOM Estendida](docs/bom-orcamento-estendido.xlsx) | BOM gerada pelo Omada (`LabProjeto.xlsx`), planilha estendida com fórmulas e links de Atas vigentes no PNCP (Bloco A R$ 24.000 🟢 Baixo, Total TI R$ 109.236). |
 | **5. Governança e Operação (OHUB)** | [docs/05-governanca-operacao-ohub.md](docs/05-governanca-operacao-ohub.md) | Inventário CMDB, SLA/Dependências, matriz de escalação, política de mudanças (FMR), plano de Backup/DRP e auditoria. |
 | **6. Infraestrutura como Código (IaC)** | [iac/README.md](iac/README.md) · [iac/docker-compose.yml](iac/docker-compose.yml) | Stack Docker reproduzível (Pangolin, Gerbil, Traefik+Badger, GeoServer WebGIS, Workstation SSH/XFCE), guia local + guia AWS EC2 e testes automáticos. |
 | **7. Manual do Catálogo (Wiki Turma 2)** | [landing-page/wiki-manual-catalogo.md](landing-page/wiki-manual-catalogo.md) | Manual executivo comercial (**ConnectGeo**) no modelo oficial da disciplina para publicação no Wiki da turma. |
@@ -102,6 +102,10 @@ flowchart TB
 │   ├── 03-projeto-fisico.md                   # Plantas Baixas, Elevação de Racks 24U e Certificação
 │   ├── 04-bom-orcamento.md                    # Bill of Materials (BOM) e Orçamento Estimado
 │   ├── 05-governanca-operacao-ohub.md         # CMDB, DRP, Gestão de Mudanças e Auditoria (OHUB)
+│   ├── LabProjeto.pdf                         # Relatório oficial exportado do TP-Link Omada Design Hub
+│   ├── LabProjeto.xlsx                        # Planilha BOM oficial exportada do Omada Design Hub
+│   ├── bom-orcamento-estendido.xlsx           # Planilha BOM estendida (.xlsx/.csv) com Atas PNCP
+│   ├── diagramas/                             # Diagramas PNG (3 Camadas, Zero-Trust e Racks 24U)
 │   ├── plantas/                               # Plantas CT-09/CT-12 (PNG/PDF/DXF) p/ Omada Design Hub
 │   └── referencias/                           # PDFs oficiais (Edital FEST 011/2025, T1, Planta Baixa)
 ├── packet-tracer/

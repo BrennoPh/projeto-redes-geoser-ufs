@@ -8,6 +8,8 @@
 
 Seguindo a metodologia **Top-Down Network Design** (Oppenheimer), a infraestrutura lógica dos laboratórios do GEOSER nos prédios **CT-09 (Sala 101)** e **CT-12 (Sala 201)** é estruturada no modelo hierárquico de três camadas (**Core, Distribuição e Acesso**), isolando completamente o tráfego das estações de trabalho da camada de servidores e dos ativos de gerência.
 
+![Diagrama de Arquitetura em Três Camadas](diagramas/diagrama-logico-3-camadas.png)
+
 ```mermaid
 flowchart TB
     subgraph CORE["CAMADA CORE (NÚCLEO E BORDA INSTITUCIONAL)"]
@@ -54,6 +56,8 @@ flowchart TB
 ## 2. DIAGRAMA DE SEGURANÇA E FLUXO ZERO-TRUST (PADRÃO OHUB)
 
 A arquitetura aplica o princípio de **Zero-Trust Network Access (ZTNA)**: nenhuma requisição externa entra diretamente na rede interna dos laboratórios. O **Site Connector (`pangolin-cli / newt`)** abre um túnel WireGuard criptografado de saída até o Gateway, e toda requisição HTTP/WebSSH é validada pelo middleware **Badger** antes de ser roteada.
+
+![Diagrama de Segurança e Fluxo Zero-Trust](diagramas/diagrama-fluxo-zero-trust.png)
 
 ```mermaid
 flowchart LR

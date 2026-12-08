@@ -8,6 +8,10 @@
 
 O projeto físico mapeia fielmente a infraestrutura civil e de cabeamento estruturado especificada no **Edital FEST nº 011/2025** e no **Termo de Referência da Sala de Aula (72,63 m²)**, contemplando os dois edifícios (**CT-09 Sala 101** e **CT-12 Sala 201**) com total de **97 pontos de dados Categoria 6**.
 
+> **Entregáveis Gráficos e Relatório Oficial Omada:**
+> * **Relatório Oficial em PDF (Omada Design Hub):** [LabProjeto.pdf](LabProjeto.pdf) *(plantas baixas integradas, lista de dispositivos, calibração de escala e simulação Wi-Fi)*
+> * **Plantas Baixas CAD/PNG/PDF (CT-09 e CT-12):** [plantas/README.md](plantas/README.md)
+
 ### 1.1. Trajeto Civil e Meio Físico de Passagem
 * **Eletrodutos Embutidos**: Tubulação de **PVC rígido roscável antichama** (padrão EB-744 classe B / ABNT NBR 6150, marcas referência Tigre/Daisa/Kanaflex), instalados de forma **embutida em alvenaria, piso acabado e forro/teto**:
   * Ramais secundários e descidas de parede: eletrodutos **Ø 1" (32 mm)** (`68,5 m` no CT-09 e `82,0 m` no CT-12).
@@ -92,6 +96,8 @@ Espelha integralmente o layout do **Termo de Referência da Sala de Aula (47 alu
 ## 2. LAYOUT E DIAGRAMA DE OCUPAÇÃO DOS RACKS (ESCALA VERTICAL EM U)
 
 O Edital FEST nº 011/2025 prevê **1 Rack de Parede Fechado Padrão 19" (24U x 570 mm)** em cada sala, com **2 Patch Panels Cat.6 de 24 portas**, **8 organizadores horizontais 1U**, **8 painéis de fechamento frontal (placas cegas) 1U**, **2 bandejas fixas 1U** e **1 calha de tomadas 6T 20A**.
+
+![Ocupação dos Racks 24U - CT-09 e CT-12](diagramas/diagrama-ocupacao-racks-24u.png)
 
 > [!NOTE]
 > **Nota de Engenharia sobre Profundidade de Servidores**:
