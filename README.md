@@ -83,10 +83,10 @@ flowchart TB
 | **04** | **Validação Técnica Zero-Trust e Testes Automatizados na AWS (8/8 Aprovados)** | [https://youtu.be/vep1a06zuEo](https://youtu.be/vep1a06zuEo) |
 
 ### ☁️ Ambiente de Demonstração na Nuvem (AWS EC2)
-* **Painel Administrativo:** [http://100.53.118.235.sslip.io:3002](http://100.53.118.235.sslip.io:3002) *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
-* **GeoServer & Central de Processamentos (WebGIS):** [https://geoserver.100.53.118.235.sslip.io](https://geoserver.100.53.118.235.sslip.io)
-* **Desktop Gráfico Linux (XFCE):** [https://desktop.100.53.118.235.sslip.io](https://desktop.100.53.118.235.sslip.io)
-* **Terminal Remoto Workstation (WebSSH):** [https://terminal.100.53.118.235.sslip.io](https://terminal.100.53.118.235.sslip.io) *(Usuário: `pesquisador` | Senha: `geoser2026`)*
+* **Painel Administrativo:** [http://100.28.44.19.sslip.io:3002](http://100.28.44.19.sslip.io:3002) *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
+* **GeoServer & Central de Processamentos (WebGIS):** [https://geoserver.100.28.44.19.sslip.io](https://geoserver.100.28.44.19.sslip.io)
+* **Desktop Gráfico Linux (XFCE):** [https://desktop.100.28.44.19.sslip.io](https://desktop.100.28.44.19.sslip.io)
+* **Terminal Remoto Workstation (WebSSH):** [https://terminal.100.28.44.19.sslip.io](https://terminal.100.28.44.19.sslip.io) *(Usuário: `pesquisador` | Senha: `geoser2026`)*
 
 ---
 

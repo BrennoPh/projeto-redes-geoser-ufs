@@ -48,16 +48,16 @@ Para que nossa equipe instale o sistema e ele opere de forma contínua e estáve
 
 Antes de adquirir os equipamentos ou agendar a instalação local, você pode testar as funcionalidades do sistema através do nosso ambiente de demonstração hospedado na nuvem:
 
-* **Painel Administrativo ConnectGeo (Nuvem):** `http://100.53.118.235.sslip.io:3002`
-* **Portal de Mapas (Demonstrativo):** `https://geoserver.100.53.118.235.sslip.io`
-* **Estação de Trabalho Virtual (Acesso pelo Navegador):** `https://desktop.100.53.118.235.sslip.io`
+* **Painel Administrativo ConnectGeo (Nuvem):** `http://100.28.44.19.sslip.io:3002`
+* **Portal de Mapas (Demonstrativo):** `https://geoserver.100.28.44.19.sslip.io`
+* **Estação de Trabalho Virtual (Acesso pelo Navegador):** `https://desktop.100.28.44.19.sslip.io`
 * **Usuário de Demonstração:** `admin@geoserver.ufs.br`
 * **Senha:** `@Admin123` *(caso o ambiente de demonstração esteja desligado para economia em nuvem fora do horário da apresentação, solicite à nossa equipe a ativação antes do acesso)*
 
 ### Roteiro de Avaliação Rápida (3 minutos):
 1. **Painel Principal:** Ao entrar no endereço do painel administrativo, observe a lista de unidades conectadas, o status de disponibilidade dos recursos publicados e os controles de permissão por colaborador.
-2. **Simulação Prática (Estação Remota no Navegador):** Clique ou acesse **Estação de Trabalho Virtual** (`desktop.100.53.118.235.sslip.io`) para visualizar a tela completa de um computador do laboratório funcionando diretamente dentro do navegador, pronto para uso sem instalação de programas locais.
-3. **Portal de Mapas e Acompanhamento:** Acesse o endereço do **Portal de Mapas** (`geoserver.100.53.118.235.sslip.io`) para navegar pelo mapa interativo da região e conferir os registros de atividade mantidos no painel gerencial para auditoria da diretoria.
+2. **Simulação Prática (Estação Remota no Navegador):** Clique ou acesse **Estação de Trabalho Virtual** (`desktop.100.28.44.19.sslip.io`) para visualizar a tela completa de um computador do laboratório funcionando diretamente dentro do navegador, pronto para uso sem instalação de programas locais.
+3. **Portal de Mapas e Acompanhamento:** Acesse o endereço do **Portal de Mapas** (`geoserver.100.28.44.19.sslip.io`) para navegar pelo mapa interativo da região e conferir os registros de atividade mantidos no painel gerencial para auditoria da diretoria.
 
 ### Vídeos Demonstrativos do Serviço em Funcionamento:
 * **01 — Visão Geral do Painel e Login Seguro:** https://youtu.be/o5S-SKN6OCI
