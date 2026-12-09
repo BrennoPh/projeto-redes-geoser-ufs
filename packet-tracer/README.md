@@ -3,7 +3,7 @@
 Este diretório reúne a especificação completa, o mapa de cabeamento estruturado (nível físico e lógico), o guia de montagem no **Physical Workspace** do **Cisco Packet Tracer** e os scripts **Cisco IOS CLI** prontos para colagem nos roteadores, switches, servidores e estações das salas **CT-09 (Sala 101)** e **CT-12 (Sala 201)**.
 
 > [!NOTE]
-> **Observação sobre formato `.pkt`:** Os arquivos binários `.pkt` do Cisco Packet Tracer utilizam formato proprietário criptografado gerado exclusivamente pelo aplicativo desktop da Cisco. Por isso, este pacote entrega a **arquitetura física de Racks/Patch Panels**, a **tabela completa de cabeamento porta a porta (`901–949` e `1201–1249`)** e os **arquivos `.cfg` validados** para montagem determinística no Packet Tracer 8.x.
+> **Arquivos do Projeto Packet Tracer Incluídos:** A topologia completa organizada em **3 camadas (Core, Distribuição e Acesso)** já configurada com os scripts abaixo está salva neste diretório em **[`geoser-connectgeo-3camadas.pkt`](geoser-connectgeo-3camadas.pkt)** e **[`geoser-connectgeo-3camadas.pkz`](geoser-connectgeo-3camadas.pkz)** (compatível com Cisco Packet Tracer 8.x).
 
 ---
 

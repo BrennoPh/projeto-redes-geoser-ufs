@@ -68,7 +68,7 @@ flowchart TB
 | **8. Manual de Primeiros Passos** | [landing-page/manual-primeiros-passos.md](landing-page/manual-primeiros-passos.md) | Passo a passo de uso no navegador, área de trabalho remota e integração com o QGIS. |
 | **9. Landing Page Web (Deploy Pages)** | [landing-page/index.html](landing-page/index.html) | Página HTML responsiva para gestores e treinamento (benefícios, hardware, primeiros passos interativos, vídeos e Test Drive). |
 | **10. Plantas Baixas (Omada Design Hub)** | [docs/plantas/README.md](docs/plantas/README.md) | Plantas arquitetônicas e de rede em escala real de CT-09 e CT-12 (`PNG`, `PDF`, `DXF` CAD) com racks, servidores, periféricos e guia de importação no Omada Hub. |
-| **11. Cabeamento Estruturado (Packet Tracer)** | [packet-tracer/README.md](packet-tracer/README.md) · [configs/](packet-tracer/configs/) | Projeto físico/lógico Cisco Packet Tracer, mapeamento porta a porta (`901–949` / `1201–1249`) e scripts Cisco IOS CLI completos (`RTR-BORDA`, `SW-CORE`, `SW-ACC`). |
+| **11. Cabeamento Estruturado (Packet Tracer)** | [packet-tracer/README.md](packet-tracer/README.md) · [geoser-connectgeo-3camadas.pkt](packet-tracer/geoser-connectgeo-3camadas.pkt) · [configs/](packet-tracer/configs/) | Topologia Cisco Packet Tracer em 3 camadas (`.pkt`/`.pkz`), mapeamento porta a porta (`901–949` / `1201–1249`) e scripts Cisco IOS CLI completos. |
 | **12. Documentos de Referência** | [docs/referencias/](docs/referencias/) | Edital FEST nº 011/2025, Planta Baixa da Sala de Aula e T1 Análise de Requisitos. |
 
 ---
@@ -83,7 +83,7 @@ flowchart TB
 | **04** | **Validação Técnica Zero-Trust e Testes Automatizados na AWS (8/8 Aprovados)** | [https://youtu.be/vep1a06zuEo](https://youtu.be/vep1a06zuEo) |
 
 ### ☁️ Ambiente de Demonstração na Nuvem (AWS EC2)
-* **Painel Administrativo:** [http://100.28.44.19.sslip.io:3002](http://100.28.44.19.sslip.io:3002) *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
+* **Painel Administrativo:** [https://100.28.44.19.sslip.io](https://100.28.44.19.sslip.io) *(Admin: `admin@geoserver.ufs.br` | `@Admin123`)*
 * **GeoServer & Central de Processamentos (WebGIS):** [https://geoserver.100.28.44.19.sslip.io](https://geoserver.100.28.44.19.sslip.io)
 * **Desktop Gráfico Linux (XFCE):** [https://desktop.100.28.44.19.sslip.io](https://desktop.100.28.44.19.sslip.io)
 * **Terminal Remoto Workstation (WebSSH):** [https://terminal.100.28.44.19.sslip.io](https://terminal.100.28.44.19.sslip.io) *(Usuário: `pesquisador` | Senha: `geoser2026`)*
@@ -110,6 +110,8 @@ flowchart TB
 │   └── referencias/                           # PDFs oficiais (Edital FEST 011/2025, T1, Planta Baixa)
 ├── packet-tracer/
 │   ├── README.md                              # Topologia, Patch Panels e guia físico Packet Tracer
+│   ├── geoser-connectgeo-3camadas.pkt         # Topologia pronta em 3 camadas (Cisco Packet Tracer)
+│   ├── geoser-connectgeo-3camadas.pkz         # Pacote compactado da simulação (Packet Tracer)
 │   └── configs/                               # Scripts Cisco IOS (.cfg) para RTR-BORDA, Core e Acesso
 ├── iac/
 │   ├── README.md                              # Guia de implantação Local e AWS EC2 + Homologação

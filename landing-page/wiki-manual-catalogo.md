@@ -48,7 +48,7 @@ Para que nossa equipe instale o sistema e ele opere de forma contínua e estáve
 
 Antes de adquirir os equipamentos ou agendar a instalação local, você pode testar as funcionalidades do sistema através do nosso ambiente de demonstração hospedado na nuvem:
 
-* **Painel Administrativo ConnectGeo (Nuvem):** `http://100.28.44.19.sslip.io:3002`
+* **Painel Administrativo ConnectGeo (Nuvem):** `https://100.28.44.19.sslip.io`
 * **Portal de Mapas (Demonstrativo):** `https://geoserver.100.28.44.19.sslip.io`
 * **Estação de Trabalho Virtual (Acesso pelo Navegador):** `https://desktop.100.28.44.19.sslip.io`
 * **Usuário de Demonstração:** `admin@geoserver.ufs.br`
